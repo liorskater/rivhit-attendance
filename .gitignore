@@ -497,3 +497,7 @@ CLAUDE.local.md
 # Local environment overrides (secrets belong in user-secrets, never in the repo)
 appsettings.*.local.json
 .env
+
+# Machine-specific configuration (local SQL Server connection string).
+# Template: Rivhit.Api/appsettings.example.json (tracked).
+**/appsettings.Development.json
