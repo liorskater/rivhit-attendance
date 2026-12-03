@@ -1,7 +1,7 @@
 # Plan 001 – ASP.NET Core Identity + EF Core Migrations
 
 **Status:** Step 0 approved and done. Steps 1–5 each require separate approval.
-**Related decisions:** D-003, D-004, D-005, D-006, D-007, D-009 (proposed), D-010 (proposed), D-011 (proposed), D-012 (open).
+**Related decisions:** D-003, D-004, D-005, D-006, D-007, D-009, D-011 (approved); D-010 (approved in principle – DB drop needs separate approval); D-012 (open until the login step).
 
 ## Confirmed facts (2026-12-03)
 

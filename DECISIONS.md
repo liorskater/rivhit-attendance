@@ -1,7 +1,7 @@
 # Decisions
 
 Log of design decisions for the Rivhit attendance system.
-Each entry: context, decision, alternatives considered, consequences. Status is **Approved** or **Proposed** (awaiting approval).
+Each entry: context, decision, alternatives considered, consequences. Status is **Approved**, **Approved in principle**, **Proposed** (awaiting approval) or **Open**.
 
 ---
 
@@ -62,14 +62,14 @@ Each entry: context, decision, alternatives considered, consequences. Status is 
 - **Consequences:** If the time API is unavailable, the clock action fails with a clear error (no silent fallback to a local clock). Provider choice, storage type and timeout/retry policy will be decided in a later step.
 
 ## D-009 – Identity primary key type: `long`
-**Status:** Proposed · 2026-12-03
+**Status:** Approved · 2026-12-03
 
-- **Decision (proposed):** `AppUser : IdentityUser<long>` (BIGINT identity key).
+- **Decision:** `AppUser : IdentityUser<long>` (BIGINT identity key).
 - **Alternatives:** Default `string` (GUID in `nvarchar(450)`) key – wider indexes/foreign keys, inconsistent with `BIGINT` tenant ids; its only advantage (id known before insert) is not needed.
 - **Consequences:** All Identity generics must use `long` consistently (mismatches fail at runtime); claims still carry the id as a string, so a small `GetUserId(): long` helper is needed; sequential ids are guessable, so every endpoint must authorize by tenant membership anyway. Changing the key type after the first migration is expensive – decide before generating it.
 
 ## D-010 – Reconciling the existing empty `dbo.Tenants` table with the first migration
-**Status:** Proposed · 2026-12-03
+**Status:** Approved in principle · 2026-12-03 – option (a). The actual drop is a database change and requires separate explicit approval at the time it is performed.
 
 - **Context:** `InitialCreate` will contain `CREATE TABLE Tenants`; applying it to a database where the table already exists fails.
 - **Options:**
@@ -78,16 +78,26 @@ Each entry: context, decision, alternatives considered, consequences. Status is 
 - **Consequences:** `database/scripts/001_CreateSchema.sql` is retired in the same commit as `InitialCreate`.
 
 ## D-011 – No global Identity roles
-**Status:** Proposed · 2026-12-03
+**Status:** Approved · 2026-12-03
 
-- **Decision (proposed):** Use `IdentityUserContext<AppUser, long>` without roles. A user's role (e.g. tenant admin / employee) is tenant-scoped and will live on the future `UserTenants` table.
+- **Decision:** Use `IdentityUserContext<AppUser, long>` without roles. A user's role (e.g. tenant admin / employee) is tenant-scoped and will be handled later through the future `UserTenants` table.
 - **Alternatives:** `IdentityDbContext<AppUser, IdentityRole<long>, long>` with global roles – adds three tables whose meaning would conflict with tenant-scoped roles.
 - **Consequences:** If a global super-admin is ever needed, roles can be added with an additive migration.
 
 ## D-012 – SPA authentication mechanism (cookie vs JWT)
-**Status:** Open – to be decided in the login step
+**Status:** Open – deliberately kept open until the login implementation step
 
 - **Options:** Identity application cookie (HttpOnly, no token handling in React, same-origin via Vite dev proxy, SameSite mitigates CSRF) – currently preferred; or JWT bearer (no CSRF concerns, but token storage/expiry handled in the SPA).
+
+---
+
+# Findings
+
+Noteworthy facts discovered while working on the project (not decisions, not AI corrections).
+
+| Date | Finding | Action |
+|---|---|---|
+| 2026-12-03 | The solution folder was **not a Git repository**, although full commit history is a hard requirement. | Git initialized as the first action of Step 0, before any code change; the existing scaffold was committed unchanged as a baseline. |
 
 ---
 
@@ -98,4 +108,3 @@ Where Claude's output was wrong, incomplete, or overruled by the developer, and 
 | Date | Area | Claude suggested | Outcome / correction | How it was caught |
 |---|---|---|---|---|
 | 2026-12-03 | Database | Point EF at a **new** database and keep the old one as a backup. | Overruled: keep `RivhitAttendanceDb`; table verified empty, so reconciliation handled per D-010. | Developer review of the plan. |
-| 2026-12-03 | Process | Planning surfaced that the folder was **not a Git repository** although commit history is a hard requirement. | Git initialized as the first action of Step 0, before any code change. | Claude's repository inspection. |
