@@ -1,0 +1,101 @@
+# Decisions
+
+Log of design decisions for the Rivhit attendance system.
+Each entry: context, decision, alternatives considered, consequences. Status is **Approved** or **Proposed** (awaiting approval).
+
+---
+
+## D-001 – Technology stack
+**Status:** Approved · 2026-12-03
+
+- **Decision:** ASP.NET Core Web API on .NET 8 (LTS), Microsoft SQL Server, React frontend.
+- **Consequences:** Single solution `Rivhit.sln` with one backend project `Rivhit.Api`.
+
+## D-002 – Single API project, no layered architecture
+**Status:** Approved · 2026-12-03
+
+- **Context:** Small take-home scope; reviewers must be able to read and debug the code quickly.
+- **Decision:** One Web API project organised by folders. No Clean Architecture projects, MediatR, generic repositories or Unit of Work.
+- **Alternatives:** Clean Architecture (Domain / Application / Infrastructure / Api) – rejected as overengineering for this scope.
+- **Consequences:** Less indirection, easier Visual Studio debugging. A test project may be added later.
+
+## D-003 – EF Core Migrations are the single source of truth for the schema
+**Status:** Approved · 2026-12-03
+
+- **Context:** `dbo.Tenants` was initially created manually with `database/scripts/001_CreateSchema.sql`. Two schema sources (manual SQL + EF) would drift.
+- **Decision:** All schema changes go through EF Core Migrations. Every table, including tables read/written only by Dapper, is modelled in `AppDbContext`. The manual script will be retired when the first migration is created. Migrations are applied explicitly (never automatically at startup).
+- **Alternatives:** (a) Manual SQL scripts only (e.g. DbUp) – rejected: Identity schema is easiest to manage with EF. (b) Mixed manual SQL + EF – rejected: drift and ambiguity.
+- **Consequences:** A reviewer can recreate the database with `dotnet ef database update` or a generated idempotent script.
+
+## D-004 – Keep the existing database `RivhitAttendanceDb`
+**Status:** Approved · 2026-12-03
+
+- **Context:** The local database already exists with an empty `dbo.Tenants` table (verified: 0 rows).
+- **Decision:** Keep the existing database name rather than creating a new one.
+- **Alternatives:** Point EF at a new, empty database and leave the old one as a backup – proposed by Claude, not chosen.
+- **Consequences:** The existing `dbo.Tenants` must be reconciled with the first EF migration – see D-010.
+
+## D-005 – Data access: EF Core for Identity, Dapper for business data
+**Status:** Approved · 2026-12-03
+
+- **Decision:** EF Core is used for ASP.NET Core Identity stores and migrations. Dapper with explicit, parameterized SQL is used for business data (tenants, employees, attendance).
+- **Alternatives:** EF Core everywhere – rejected in favour of explicit SQL for business queries.
+- **Consequences:** EF entity classes for business tables exist mainly to describe the schema; tenant isolation is enforced explicitly in SQL, not with EF global query filters.
+
+## D-006 – Authentication: ASP.NET Core Identity, email + password, no public registration
+**Status:** Approved · 2026-12-03
+
+- **Decision:** ASP.NET Core Identity with email/password login (`UserName = Email`, unique email, lockout on failed attempts). No registration endpoint or UI. Development/demo users are seeded in Development only, with passwords read from user-secrets.
+- **Alternatives:** `MapIdentityApi()` (.NET 8 Identity endpoints) – rejected because it always exposes a public `/register` endpoint. Identity default Razor UI – not needed for a React SPA. Seeding users via `HasData` – rejected because password hashes would be committed inside migrations.
+- **Consequences:** A small custom login endpoint is needed (separate step).
+
+## D-007 – Tenants table model
+**Status:** Approved · 2026-12-03
+
+- **Decision:** `Tenants(Id BIGINT IDENTITY PK, Name NVARCHAR(200) NOT NULL, IsActive BIT NOT NULL DEFAULT 1)`.
+- **Consequences:** In EF, `IsActive` needs care: `HasDefaultValue(true)` on a `bool` triggers the "false can never be inserted" sentinel warning. Planned mapping: C# initializer `= true`, `HasDefaultValue(true)` (keeps the DB default for Dapper inserts) and `ValueGeneratedNever()` (EF always sends the value). To be verified when the migration is generated.
+
+## D-008 – Attendance timestamps come from an external Europe/Zurich time API
+**Status:** Approved · 2026-12-03
+
+- **Decision:** Every Clock In / Clock Out uses a timestamp fetched from an external time API for `Europe/Zurich`. The browser clock, the API server clock and the SQL Server clock are never used as the attendance time.
+- **Consequences:** If the time API is unavailable, the clock action fails with a clear error (no silent fallback to a local clock). Provider choice, storage type and timeout/retry policy will be decided in a later step.
+
+## D-009 – Identity primary key type: `long`
+**Status:** Proposed · 2026-12-03
+
+- **Decision (proposed):** `AppUser : IdentityUser<long>` (BIGINT identity key).
+- **Alternatives:** Default `string` (GUID in `nvarchar(450)`) key – wider indexes/foreign keys, inconsistent with `BIGINT` tenant ids; its only advantage (id known before insert) is not needed.
+- **Consequences:** All Identity generics must use `long` consistently (mismatches fail at runtime); claims still carry the id as a string, so a small `GetUserId(): long` helper is needed; sequential ids are guessable, so every endpoint must authorize by tenant membership anyway. Changing the key type after the first migration is expensive – decide before generating it.
+
+## D-010 – Reconciling the existing empty `dbo.Tenants` table with the first migration
+**Status:** Proposed · 2026-12-03
+
+- **Context:** `InitialCreate` will contain `CREATE TABLE Tenants`; applying it to a database where the table already exists fails.
+- **Options:**
+  - (a) **Recommended:** Because the table has 0 rows, drop the empty table manually (with explicit approval, after re-checking the row count) immediately before the first `dotnet ef database update`, and let `InitialCreate` recreate it. No data can be lost; fresh and existing databases end up identical.
+  - (b) Baseline: put Tenants in its own first migration and manually insert that migration's row into `__EFMigrationsHistory`. Works, but adds complexity with no data to protect, and leaves the existing DB with a differently named default constraint (`DF_Tenants_IsActive` vs EF's system-generated name).
+- **Consequences:** `database/scripts/001_CreateSchema.sql` is retired in the same commit as `InitialCreate`.
+
+## D-011 – No global Identity roles
+**Status:** Proposed · 2026-12-03
+
+- **Decision (proposed):** Use `IdentityUserContext<AppUser, long>` without roles. A user's role (e.g. tenant admin / employee) is tenant-scoped and will live on the future `UserTenants` table.
+- **Alternatives:** `IdentityDbContext<AppUser, IdentityRole<long>, long>` with global roles – adds three tables whose meaning would conflict with tenant-scoped roles.
+- **Consequences:** If a global super-admin is ever needed, roles can be added with an additive migration.
+
+## D-012 – SPA authentication mechanism (cookie vs JWT)
+**Status:** Open – to be decided in the login step
+
+- **Options:** Identity application cookie (HttpOnly, no token handling in React, same-origin via Vite dev proxy, SameSite mitigates CSRF) – currently preferred; or JWT bearer (no CSRF concerns, but token storage/expiry handled in the SPA).
+
+---
+
+# AI corrections log
+
+Where Claude's output was wrong, incomplete, or overruled by the developer, and how it was caught.
+
+| Date | Area | Claude suggested | Outcome / correction | How it was caught |
+|---|---|---|---|---|
+| 2026-12-03 | Database | Point EF at a **new** database and keep the old one as a backup. | Overruled: keep `RivhitAttendanceDb`; table verified empty, so reconciliation handled per D-010. | Developer review of the plan. |
+| 2026-12-03 | Process | Planning surfaced that the folder was **not a Git repository** although commit history is a hard requirement. | Git initialized as the first action of Step 0, before any code change. | Claude's repository inspection. |
