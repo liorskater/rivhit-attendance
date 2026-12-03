@@ -57,7 +57,7 @@ DECISIONS.md                 Decision log + AI corrections log
 dotnet build Rivhit.sln
 dotnet run --project Rivhit.Api --launch-profile https
 
-# EF Core (once the local dotnet-ef tool is added in a later step)
+# EF Core (repo-local dotnet-ef 8.0.34, defined in dotnet-tools.json)
 dotnet tool restore
 dotnet ef migrations add <Name> --project Rivhit.Api --output-dir Data/Migrations
 dotnet ef migrations script --idempotent --project Rivhit.Api

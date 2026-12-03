@@ -98,6 +98,7 @@ Noteworthy facts discovered while working on the project (not decisions, not AI 
 | Date | Finding | Action |
 |---|---|---|
 | 2026-12-03 | The solution folder was **not a Git repository**, although full commit history is a hard requirement. | Git initialized as the first action of Step 0, before any code change; the existing scaffold was committed unchanged as a baseline. |
+| 2026-12-03 | With SDK 11 installed (default SDK, no `global.json`), `dotnet new tool-manifest` writes `dotnet-tools.json` to the repository root instead of `.config/`. | Kept in the root: both locations are discovered by every SDK, and `dotnet tool restore` / `dotnet ef` work from the solution folder. Tool pinned to `dotnet-ef` 8.0.34 to match the EF Core runtime packages. |
 
 ---
 

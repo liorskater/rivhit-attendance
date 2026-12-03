@@ -1,6 +1,6 @@
 # Plan 001 – ASP.NET Core Identity + EF Core Migrations
 
-**Status:** Step 0 approved and done. Steps 1–5 each require separate approval.
+**Status:** Steps 0–1 approved and done. Steps 2–5 each require separate approval.
 **Related decisions:** D-003, D-004, D-005, D-006, D-007, D-009, D-011 (approved); D-010 (approved in principle – DB drop needs separate approval); D-012 (open until the login step).
 
 ## Confirmed facts (2026-12-03)
@@ -17,9 +17,9 @@
 - Commit the existing scaffold unchanged as a baseline.
 - Add `CLAUDE.md`, `DECISIONS.md`, this plan.
 
-### Step 1 – Tooling and packages (build only)
-- Local tool manifest `.config/dotnet-tools.json` with `dotnet-ef` 8.0.x.
-- Packages (same 8.0.x patch): `Microsoft.AspNetCore.Identity.EntityFrameworkCore`, `Microsoft.EntityFrameworkCore.SqlServer`, `Microsoft.EntityFrameworkCore.Design` (`PrivateAssets=all`).
+### Step 1 – Tooling and packages (build only) ✅
+- Local tool manifest `dotnet-tools.json` (repo root; SDK 11 default location, discovered by all SDKs) with `dotnet-ef` 8.0.34.
+- Packages (all 8.0.34): `Microsoft.AspNetCore.Identity.EntityFrameworkCore`, `Microsoft.EntityFrameworkCore.SqlServer`, `Microsoft.EntityFrameworkCore.Design` (`PrivateAssets=all`).
 - Remove `WeatherForecast` template code (separate commit).
 - Verify: `dotnet build`.
 
@@ -55,8 +55,9 @@
 3. `docs: add CLAUDE.md ...` ✅
 4. `docs: add DECISIONS.md ...` ✅
 5. `docs: add Identity + EF Core migrations plan` ✅
-6. `chore: remove WeatherForecast template code`
-7. `build: add EF Core 8, Identity EF stores and dotnet-ef local tool`
+6. `chore: remove WeatherForecast template code` ✅
+7. `build: add EF Core SQL Server, EF Design and Identity EF stores 8.0.34` ✅
+7b. `build: add repository-local dotnet-ef 8.0.34 tool manifest` ✅
 8. `feat(data): add AppDbContext, Tenant and AppUser (long keys) with Identity registration`
 9. `feat(data): add InitialCreate migration (Tenants + Identity); retire manual SQL script`
 10. `feat(dev): seed demo tenants and users from user-secrets in Development`
