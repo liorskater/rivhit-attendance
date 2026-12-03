@@ -1,7 +1,7 @@
 # Plan 001 – ASP.NET Core Identity + EF Core Migrations
 
-**Status:** Steps 0–1 approved and done. Steps 2–5 each require separate approval.
-**Related decisions:** D-003, D-004, D-005, D-006, D-007, D-009, D-011 (approved); D-010 (approved in principle – DB drop needs separate approval); D-012 (open until the login step).
+**Status:** Steps 0–1 done. Step 2 implemented by the developer, blocked by a startup failure (see Findings in DECISIONS.md). Steps 3–5 each require separate approval.
+**Related decisions:** D-003, D-004, D-005, D-006, D-007, D-009 (revised to `int`), D-011, D-013, D-014 (approved); D-010 (approved in principle – DB drop needs separate approval); D-012 (open until the login step).
 
 ## Confirmed facts (2026-12-03)
 
@@ -23,18 +23,18 @@
 - Remove `WeatherForecast` template code (separate commit).
 - Verify: `dotnet build`.
 
-### Step 2 – Model, DbContext, Identity registration (no migration)
-- `Domain/Tenant.cs` – `Id long`, `Name string`, `IsActive bool = true`.
-- `Domain/AppUser.cs` – `AppUser : IdentityUser<long>` (no extra properties yet).
-- `Data/AppDbContext.cs` – `IdentityUserContext<AppUser, long>` (no global roles, D-011), `DbSet<Tenant> Tenants`.
-- Tenant mapping: table `Tenants`, `Name` required max 200, `IsActive` `HasDefaultValue(true)` + `ValueGeneratedNever()` (D-007).
-- `appsettings.Development.json`: `ConnectionStrings:DefaultConnection` – Windows auth, `TrustServerCertificate=True`, no secrets.
+### Step 2 – Model, DbContext, Identity registration (no migration) – implemented, startup fix pending
+- `Models/Db/Tenant.cs` – `Id int`, `Name string`, `IsActive bool = true`.
+- `Models/Db/AppUser.cs` – `AppUser : IdentityUser<int>` with `FirstName`, `LastName`, `IsActive` (D-014).
+- `Data/AppDbContext.cs` – `IdentityUserContext<AppUser, int>` (no global roles, D-011), `DbSet<Tenant> Tenants`.
+- Tenant mapping: table `Tenants`, `Name` required max 200, `IsActive` `HasDefaultValue(true)` + `ValueGeneratedNever()` (D-007). AppUser: `FirstName`/`LastName` required max 100.
+- `appsettings.Development.json` (gitignored, D-013): `ConnectionStrings:DefaultConnection` – Windows auth, `TrustServerCertificate=True`, no secrets. Template: `appsettings.example.json`.
 - `Program.cs`: `AddDbContext<AppDbContext>(UseSqlServer)`, `AddIdentityCore<AppUser>(...)` with `RequireUniqueEmail = true`, lockout enabled; `.AddEntityFrameworkStores<AppDbContext>()`. No `MapIdentityApi`, no Identity UI.
 - Verify: `dotnet build`, app still starts and Swagger loads.
 
 ### Step 3 – InitialCreate migration
 - `dotnet ef migrations add InitialCreate --project Rivhit.Api --output-dir Data/Migrations`.
-- Review the generated C#, the model snapshot and `dotnet ef migrations script` output **before** touching the DB. Confirm: Tenants columns/types match D-007, no EF sentinel warning, Identity keys are `bigint`.
+- Review the generated C#, the model snapshot and `dotnet ef migrations script` output **before** touching the DB. Confirm: Tenants columns/types match D-007, no EF sentinel warning, Tenant and Identity keys are `int`.
 - Reconcile the existing table per D-010 (recommended: re-check `COUNT(*) = 0`, then the developer drops the empty `dbo.Tenants` with explicit approval).
 - Developer runs `dotnet ef database update`.
 - Retire `database/scripts/001_CreateSchema.sql` in the same commit; optionally commit `database/migrations.sql` from `dotnet ef migrations script --idempotent`.
@@ -58,7 +58,8 @@
 6. `chore: remove WeatherForecast template code` ✅
 7. `build: add EF Core SQL Server, EF Design and Identity EF stores 8.0.34` ✅
 7b. `build: add repository-local dotnet-ef 8.0.34 tool manifest` ✅
-8. `feat(data): add AppDbContext, Tenant and AppUser (long keys) with Identity registration`
+7c. `chore(config): add appsettings.example.json, ignore machine-specific Development settings, add README` ✅
+8. `feat(data): add AppDbContext, Tenant and AppUser (int keys) with Identity registration`
 9. `feat(data): add InitialCreate migration (Tenants + Identity); retire manual SQL script`
 10. `feat(dev): seed demo tenants and users from user-secrets in Development`
 11. `feat(auth): email/password login endpoint`

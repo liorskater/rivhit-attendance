@@ -52,8 +52,9 @@ Each entry: context, decision, alternatives considered, consequences. Status is 
 ## D-007 – Tenants table model
 **Status:** Approved · 2026-12-03
 
-- **Decision:** `Tenants(Id BIGINT IDENTITY PK, Name NVARCHAR(200) NOT NULL, IsActive BIT NOT NULL DEFAULT 1)`.
-- **Consequences:** In EF, `IsActive` needs care: `HasDefaultValue(true)` on a `bool` triggers the "false can never be inserted" sentinel warning. Planned mapping: C# initializer `= true`, `HasDefaultValue(true)` (keeps the DB default for Dapper inserts) and `ValueGeneratedNever()` (EF always sends the value). To be verified when the migration is generated.
+- **Decision:** `Tenants(Id INT IDENTITY PK, Name NVARCHAR(200) NOT NULL, IsActive BIT NOT NULL DEFAULT 1)`. *(Originally `BIGINT`; changed to `INT` together with D-009.)*
+- **Consequences:** In EF, `IsActive` needs care: `HasDefaultValue(true)` alone on a `bool` makes EF treat `false` as "not set", omit the column from the INSERT and let the DB default store `1`. Implemented mapping: C# initializer `= true`, `HasDefaultValue(true)` (keeps the DB default for Dapper inserts) and `ValueGeneratedNever()` (EF always sends the value, so `false` is saved). To be re-verified in the generated migration.
+- **Note:** the manually created `dbo.Tenants` in the local database still has `Id BIGINT` (from `001_CreateSchema.sql`); it is replaced per D-010.
 
 ## D-008 – Attendance timestamps come from an external Europe/Zurich time API
 **Status:** Approved · 2026-12-03
@@ -61,12 +62,13 @@ Each entry: context, decision, alternatives considered, consequences. Status is 
 - **Decision:** Every Clock In / Clock Out uses a timestamp fetched from an external time API for `Europe/Zurich`. The browser clock, the API server clock and the SQL Server clock are never used as the attendance time.
 - **Consequences:** If the time API is unavailable, the clock action fails with a clear error (no silent fallback to a local clock). Provider choice, storage type and timeout/retry policy will be decided in a later step.
 
-## D-009 – Identity primary key type: `long`
-**Status:** Approved · 2026-12-03
+## D-009 – Primary key type: `int` for users and tenants
+**Status:** Approved · 2026-12-03 – **revised by the developer** from the originally approved `long` before any migration existed.
 
-- **Decision:** `AppUser : IdentityUser<long>` (BIGINT identity key).
-- **Alternatives:** Default `string` (GUID in `nvarchar(450)`) key – wider indexes/foreign keys, inconsistent with `BIGINT` tenant ids; its only advantage (id known before insert) is not needed.
-- **Consequences:** All Identity generics must use `long` consistently (mismatches fail at runtime); claims still carry the id as a string, so a small `GetUserId(): long` helper is needed; sequential ids are guessable, so every endpoint must authorize by tenant membership anyway. Changing the key type after the first migration is expensive – decide before generating it.
+- **Decision:** `AppUser : IdentityUser<int>` and `Tenant.Id int` (`INT IDENTITY`). All future foreign keys (`UserId`, `TenantId`) are `int`.
+- **Why `int` over `long`:** ~2.1 billion ids is far beyond this system's scale; `int` is smaller, simpler to work with in C#/Dapper, and is the common default.
+- **Alternatives:** `long` (BIGINT) – the original choice, unnecessary range. Default `string` (GUID in `nvarchar(450)`) key – wider indexes/foreign keys; its only advantage (id known before insert) is not needed.
+- **Consequences:** All Identity generics must use `int` consistently (mismatches fail at runtime); claims still carry the id as a string, so a small `GetUserId(): int` helper is needed; sequential ids are guessable, so every endpoint must authorize by tenant membership anyway. Changing the key type after the first migration is expensive.
 
 ## D-010 – Reconciling the existing empty `dbo.Tenants` table with the first migration
 **Status:** Approved in principle · 2026-12-03 – option (a). The actual drop is a database change and requires separate explicit approval at the time it is performed.
@@ -74,20 +76,33 @@ Each entry: context, decision, alternatives considered, consequences. Status is 
 - **Context:** `InitialCreate` will contain `CREATE TABLE Tenants`; applying it to a database where the table already exists fails.
 - **Options:**
   - (a) **Recommended:** Because the table has 0 rows, drop the empty table manually (with explicit approval, after re-checking the row count) immediately before the first `dotnet ef database update`, and let `InitialCreate` recreate it. No data can be lost; fresh and existing databases end up identical.
-  - (b) Baseline: put Tenants in its own first migration and manually insert that migration's row into `__EFMigrationsHistory`. Works, but adds complexity with no data to protect, and leaves the existing DB with a differently named default constraint (`DF_Tenants_IsActive` vs EF's system-generated name).
+  - (b) Baseline: put Tenants in its own first migration and manually insert that migration's row into `__EFMigrationsHistory`. **No longer viable** since D-009 changed the key to `INT`: the existing table has `Id BIGINT`, so the EF model and the database would disagree. (It also added complexity with no data to protect and a differently named default constraint.)
 - **Consequences:** `database/scripts/001_CreateSchema.sql` is retired in the same commit as `InitialCreate`.
 
 ## D-011 – No global Identity roles
 **Status:** Approved · 2026-12-03
 
-- **Decision:** Use `IdentityUserContext<AppUser, long>` without roles. A user's role (e.g. tenant admin / employee) is tenant-scoped and will be handled later through the future `UserTenants` table.
-- **Alternatives:** `IdentityDbContext<AppUser, IdentityRole<long>, long>` with global roles – adds three tables whose meaning would conflict with tenant-scoped roles.
+- **Decision:** Use `IdentityUserContext<AppUser, int>` without roles. A user's role (e.g. tenant admin / employee) is tenant-scoped and will be handled later through the future `UserTenants` table.
+- **Alternatives:** `IdentityDbContext<AppUser, IdentityRole<int>, int>` with global roles – adds three tables whose meaning would conflict with tenant-scoped roles.
 - **Consequences:** If a global super-admin is ever needed, roles can be added with an additive migration.
 
 ## D-012 – SPA authentication mechanism (cookie vs JWT)
 **Status:** Open – deliberately kept open until the login implementation step
 
 - **Options:** Identity application cookie (HttpOnly, no token handling in React, same-origin via Vite dev proxy, SameSite mitigates CSRF) – currently preferred; or JWT bearer (no CSRF concerns, but token storage/expiry handled in the SPA).
+
+## D-013 – Local configuration: machine-specific settings are not committed
+**Status:** Approved · 2026-12-03
+
+- **Decision:** `appsettings.json` holds only shared, non-secret settings. The local SQL Server connection string (Windows authentication, no password) lives in `appsettings.Development.json`, which is gitignored. `appsettings.example.json` is the committed template; README explains the setup. Secrets (passwords, API keys) go to user-secrets only.
+- **Alternatives:** Commit `appsettings.Development.json` with the connection string – rejected: exposes the machine name and breaks on other machines. User-secrets for the connection string – possible, but less visible/debuggable for a non-secret value.
+- **Consequences:** A fresh clone must copy the example file before running.
+
+## D-014 – User profile fields on `AppUser`
+**Status:** Approved · 2026-12-03 (developer decision)
+
+- **Decision:** `AppUser` has `FirstName` and `LastName` (`NVARCHAR(100) NOT NULL`) and `IsActive` (`BIT NOT NULL`, no DB default; EF always sends the value).
+- **Consequences:** Identity's sign-in does **not** check `IsActive`; the login step must reject inactive users explicitly. When `Employees` is designed, avoid duplicating the name fields there.
 
 ---
 
@@ -99,6 +114,7 @@ Noteworthy facts discovered while working on the project (not decisions, not AI 
 |---|---|---|
 | 2026-12-03 | The solution folder was **not a Git repository**, although full commit history is a hard requirement. | Git initialized as the first action of Step 0, before any code change; the existing scaffold was committed unchanged as a baseline. |
 | 2026-12-03 | With SDK 11 installed (default SDK, no `global.json`), `dotnet new tool-manifest` writes `dotnet-tools.json` to the repository root instead of `.config/`. | Kept in the root: both locations are discovered by every SDK, and `dotnet tool restore` / `dotnet ef` work from the solution folder. Tool pinned to `dotnet-ef` 8.0.34 to match the EF Core runtime packages. |
+| 2026-12-03 | Step 2 review: the API **fails at startup** (`builder.Build()` → `AggregateException`: *Unable to resolve service for type 'System.TimeProvider'*). `AddIdentityCore().AddSignInManager()` registers the security-stamp validators, which need `TimeProvider`; in .NET 8 that is registered by `AddAuthentication()`, which is not called yet. Development enables DI validation on build, so startup fails; `dotnet ef` cannot create the DbContext either. | Open – developer fixes `Program.cs` manually before Step 2 is committed. |
 
 ---
 
