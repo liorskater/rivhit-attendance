@@ -14,6 +14,9 @@ public class AppDbContext
     }
 
     public DbSet<Tenant> Tenants => Set<Tenant>();
+    public DbSet<UserTenant> UserTenants => Set<UserTenant>();
+    public DbSet<Employee> Employees => Set<Employee>();
+    public DbSet<AttendanceRecord> AttendanceRecords => Set<AttendanceRecord>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -47,5 +50,85 @@ public class AppDbContext
                 .HasMaxLength(100)
                 .IsRequired();
         });
+
+        builder.Entity<UserTenant>(entity =>
+        {
+            entity.ToTable("UserTenants");
+
+            entity.HasKey(x => new { x.UserId, x.TenantId });
+
+            entity.Property(x => x.Role)
+                .HasMaxLength(30)
+                .IsRequired();
+
+            entity.HasOne<AppUser>()
+                  .WithMany()
+                  .HasForeignKey(x => x.UserId)
+                  .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne<Tenant>()
+                .WithMany()
+                .HasForeignKey(x => x.TenantId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+
+
+        builder.Entity<Employee>(entity =>
+        {
+            entity.ToTable("Employees");
+
+            entity.HasKey(x => x.Id);
+
+            entity.HasOne<Tenant>()
+                .WithMany()
+                .HasForeignKey(x => x.TenantId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne<UserTenant>()
+                .WithMany()
+                .HasForeignKey(x => new { x.UserId, x.TenantId })
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(x => new { x.UserId, x.TenantId })
+                  .IsUnique();
+        });
+
+
+        builder.Entity<AttendanceRecord>(entity =>
+        {
+            entity.ToTable("AttendanceRecords", table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_AttendanceRecords_ClockOutAfterClockIn",
+                    "[ClockOutAt] IS NULL OR [ClockOutAt] >= [ClockInAt]");
+            });
+
+            entity.HasKey(x => x.Id);
+
+            entity.HasOne<Tenant>()
+                .WithMany()
+                .HasForeignKey(x => x.TenantId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne<Employee>()
+                .WithMany()
+                .HasForeignKey(x => new { x.TenantId, x.EmployeeId })
+                .HasPrincipalKey(x => new { x.TenantId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(x => new { x.TenantId, x.EmployeeId })
+                .IsUnique()
+                .HasFilter("[ClockOutAt] IS NULL");
+
+            entity.HasIndex(x => new
+            {
+                x.TenantId,
+                x.EmployeeId,
+                x.ClockInAt
+            });
+        });
+
+
     }
 }
