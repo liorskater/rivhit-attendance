@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Rivhit.Api.Data;
 using Rivhit.Api.Models.Db;
+using Rivhit.Api.Services.Time;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,6 +26,16 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+builder.Services.AddHttpClient<IExternalTimeService, ExternalTimeService>(
+    client =>
+    {
+        var baseUrl = builder.Configuration["ExternalTimeApi:BaseUrl"] ??
+                      throw new InvalidOperationException("ExternalTimeApi:BaseUrl is missing.");
+
+        client.BaseAddress = new Uri(baseUrl);
+        client.Timeout = TimeSpan.FromSeconds(10);
+    });
+    
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
