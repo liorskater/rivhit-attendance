@@ -102,7 +102,21 @@ Each entry: context, decision, alternatives considered, consequences. Status is 
 **Status:** Approved · 2026-12-03 (developer decision)
 
 - **Decision:** `AppUser` has `FirstName` and `LastName` (`NVARCHAR(100) NOT NULL`) and `IsActive` (`BIT NOT NULL`, no DB default; EF always sends the value).
-- **Consequences:** Identity's sign-in does **not** check `IsActive`; the login step must reject inactive users explicitly. When `Employees` is designed, avoid duplicating the name fields there.
+- **Consequences:** Identity's sign-in does **not** check `IsActive`; the login step must reject inactive users explicitly.
+- **Update 2026-12-04:** Employee names are stored **only on `AppUser`**. `Employees` has no name columns (an earlier draft had them; removed during review before the migration). Display names are read by joining `Employees.UserId` → `AspNetUsers`.
+
+## D-015 – Attendance schema: UserTenants, Employees, AttendanceRecords
+**Status:** Approved and applied · 2026-12-04 (entities designed and written by the developer; reviewed with Claude Code)
+
+- **UserTenants** – membership of a user in a tenant. PK `(UserId, TenantId)`; FKs to `AspNetUsers` and `Tenants`; `Role NVARCHAR(30) NOT NULL` (tenant-scoped role, D-011; C# default `"Employee"`, no DB check constraint).
+- **Employees** – `Id INT IDENTITY` PK, `TenantId`, `UserId`, `IsActive BIT NOT NULL`. Composite FK `(UserId, TenantId)` → `UserTenants`, so an employee must be a member of the same tenant. Unique `(UserId, TenantId)`: at most one employee per membership (this index also serves the FK). Alternate key `(TenantId, Id)` exists so attendance can reference employees tenant-safely.
+- **AttendanceRecords** – `Id INT IDENTITY` PK, `TenantId`, `EmployeeId`, `ClockInAt DATETIMEOFFSET NOT NULL`, `ClockOutAt DATETIMEOFFSET NULL` (keeps the Europe/Zurich offset from the external time API, D-008). Composite FK `(TenantId, EmployeeId)` → `Employees (TenantId, Id)`: a record can never point to another tenant's employee.
+- **Safeguards:** `CHECK ([ClockOutAt] IS NULL OR [ClockOutAt] >= [ClockInAt])`; filtered unique index `(TenantId, EmployeeId) WHERE ClockOutAt IS NULL` – at most one open record per employee, which also blocks concurrent double clock-in at the DB level; non-filtered index `(TenantId, EmployeeId, ClockInAt)` for history queries and FK checks.
+- **Delete behaviour:** all business FKs are `ON DELETE NO ACTION` (Restrict) – no cascading deletes of attendance data, no multiple-cascade-path issues.
+- **Alternatives considered during review:** relying on the filtered unique index alone for the FK (rejected: closed records unindexed → scans); unique index as `(TenantId, UserId)` (rejected: EF added a second, duplicate FK index); direct `TenantId` FKs on Employees/AttendanceRecords are technically implied by the composite FKs but kept for clarity.
+- **Consequences:** EF treats `Employee.TenantId` as immutable (part of an alternate key). Clock-out code should update with `WHERE ClockOutAt IS NULL` so concurrent clock-outs cannot both succeed. Filtered indexes require `QUOTED_IDENTIFIER ON` (default for SqlClient/Dapper).
+- **Migration:** `20261204093142_AddAttendanceSchema` – applied locally by the developer.
+
 
 ---
 
@@ -115,7 +129,7 @@ Noteworthy facts discovered while working on the project (not decisions, not AI 
 | 2026-12-03 | The solution folder was **not a Git repository**, although full commit history is a hard requirement. | Git initialized as the first action of Step 0, before any code change; the existing scaffold was committed unchanged as a baseline. |
 | 2026-12-03 | With SDK 11 installed (default SDK, no `global.json`), `dotnet new tool-manifest` writes `dotnet-tools.json` to the repository root instead of `.config/`. | Kept in the root: both locations are discovered by every SDK, and `dotnet tool restore` / `dotnet ef` work from the solution folder. Tool pinned to `dotnet-ef` 8.0.34 to match the EF Core runtime packages. |
 | 2026-12-03 | Step 2 review: the API **fails at startup** (`builder.Build()` → `AggregateException`: *Unable to resolve service for type 'System.TimeProvider'*). `AddIdentityCore().AddSignInManager()` registers the security-stamp validators, which need `TimeProvider`; in .NET 8 that is registered by `AddAuthentication()`, which is not called yet. Development enables DI validation on build, so startup fails; `dotnet ef` cannot create the DbContext either. | Resolved 2026-12-04 – developer removed `.AddSignInManager()`; it returns in the login step together with `AddAuthentication(...)`. Startup and `dotnet ef` context creation verified. |
-| 2026-12-04 | **Known infrastructure limitation:** when applying `InitialCreate` to the local SQL Server Express instance, Microsoft.Data.SqlClient logged a security warning that the connection negotiated **TLS 1.0**, an insecure protocol that is supported only for backward compatibility (TLS 1.2+ is recommended). The local connection string also uses `TrustServerCertificate=True`. | **Open – accepted for local development only; must be investigated before production.** To check: the SQL Server version/patch level and its TLS 1.2 support, OS (Schannel) protocol settings, and the server certificate. Production requirements: TLS 1.2+ only, `Encrypt=True` with a trusted certificate, no `TrustServerCertificate=True`. |
+| 2026-12-04 | **Known infrastructure limitation:** when applying `InitialCreate` to the local SQL Server Express instance, Microsoft.Data.SqlClient logged a security warning that the connection negotiated **TLS 1.0**, an insecure protocol that is supported only for backward compatibility (TLS 1.2+ is recommended). The local connection string also uses `TrustServerCertificate=True`. | **Open – accepted for local development only; must be investigated before production.** (Same warning is expected for every connection to this instance, e.g. when `AddAttendanceSchema` was applied – not re-recorded.) To check: the SQL Server version/patch level and its TLS 1.2 support, OS (Schannel) protocol settings, and the server certificate. Production requirements: TLS 1.2+ only, `Encrypt=True` with a trusted certificate, no `TrustServerCertificate=True`. |
 
 ---
 

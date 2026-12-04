@@ -1,6 +1,6 @@
 # Plan 001 – ASP.NET Core Identity + EF Core Migrations
 
-**Status:** Steps 0–3 done. Steps 4–5 each require separate approval.
+**Status:** Steps 0–3 done. The attendance schema (plan 002) was done next, by developer choice. Steps 4–5 each require separate approval; seeding (Step 4) is deferred.
 **Related decisions:** D-003, D-004, D-005, D-006, D-007, D-009 (revised to `int`), D-011, D-013, D-014 (approved); D-010 (done); D-012 (open until the login step).
 
 ## Confirmed facts (2026-12-03)
