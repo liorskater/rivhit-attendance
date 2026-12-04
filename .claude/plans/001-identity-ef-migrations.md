@@ -1,6 +1,6 @@
 # Plan 001 – ASP.NET Core Identity + EF Core Migrations
 
-**Status:** Steps 0–1 done. Step 2 implemented by the developer, blocked by a startup failure (see Findings in DECISIONS.md). Steps 3–5 each require separate approval.
+**Status:** Steps 0–2 done. Steps 3–5 each require separate approval.
 **Related decisions:** D-003, D-004, D-005, D-006, D-007, D-009 (revised to `int`), D-011, D-013, D-014 (approved); D-010 (approved in principle – DB drop needs separate approval); D-012 (open until the login step).
 
 ## Confirmed facts (2026-12-03)
@@ -23,14 +23,14 @@
 - Remove `WeatherForecast` template code (separate commit).
 - Verify: `dotnet build`.
 
-### Step 2 – Model, DbContext, Identity registration (no migration) – implemented, startup fix pending
+### Step 2 – Model, DbContext, Identity registration (no migration) ✅
 - `Models/Db/Tenant.cs` – `Id int`, `Name string`, `IsActive bool = true`.
 - `Models/Db/AppUser.cs` – `AppUser : IdentityUser<int>` with `FirstName`, `LastName`, `IsActive` (D-014).
 - `Data/AppDbContext.cs` – `IdentityUserContext<AppUser, int>` (no global roles, D-011), `DbSet<Tenant> Tenants`.
 - Tenant mapping: table `Tenants`, `Name` required max 200, `IsActive` `HasDefaultValue(true)` + `ValueGeneratedNever()` (D-007). AppUser: `FirstName`/`LastName` required max 100.
 - `appsettings.Development.json` (gitignored, D-013): `ConnectionStrings:DefaultConnection` – Windows auth, `TrustServerCertificate=True`, no secrets. Template: `appsettings.example.json`.
-- `Program.cs`: `AddDbContext<AppDbContext>(UseSqlServer)`, `AddIdentityCore<AppUser>(...)` with `RequireUniqueEmail = true`, lockout enabled; `.AddEntityFrameworkStores<AppDbContext>()`. No `MapIdentityApi`, no Identity UI.
-- Verify: `dotnet build`, app still starts and Swagger loads.
+- `Program.cs`: `AddDbContext<AppDbContext>(UseSqlServer)`, `AddIdentityCore<AppUser>(...)` with `RequireUniqueEmail = true` (lockout uses Identity defaults: 5 attempts / 5 min); `.AddEntityFrameworkStores<AppDbContext>()`. No `MapIdentityApi`, no Identity UI. `AddSignInManager()` deferred to Step 5 together with `AddAuthentication(...)` (D-012).
+- Verified 2026-12-04: `dotnet build` 0 warnings / 0 errors; API starts and `GET /swagger/v1/swagger.json` returns 200; `dotnet ef dbcontext script` constructs the context without a DB connection and shows `Tenants` + 4 Identity user tables, all keys `int`, no role tables, no EF model warnings.
 
 ### Step 3 – InitialCreate migration
 - `dotnet ef migrations add InitialCreate --project Rivhit.Api --output-dir Data/Migrations`.
@@ -45,7 +45,8 @@
 - Passwords from user-secrets (`Seed:DemoPassword` or similar); `UserSecretsId` added to the csproj. If missing → log a warning and skip user creation.
 
 ### Step 5 – Login endpoint (separate plan)
-- Decide D-012 (cookie vs JWT) first.
+- Decide D-012 (cookie vs JWT) first; then add `AddAuthentication(...)` and re-add `.AddSignInManager()`.
+- Reject users with `AppUser.IsActive = false` (D-014).
 - `POST /api/auth/login` using `SignInManager.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true)`.
 
 ## Planned commits
@@ -59,7 +60,7 @@
 7. `build: add EF Core SQL Server, EF Design and Identity EF stores 8.0.34` ✅
 7b. `build: add repository-local dotnet-ef 8.0.34 tool manifest` ✅
 7c. `chore(config): add appsettings.example.json, ignore machine-specific Development settings, add README` ✅
-8. `feat(data): add AppDbContext, Tenant and AppUser (int keys) with Identity registration`
+8. `feat(data): add AppDbContext, Tenant and AppUser (int keys) with Identity registration` ✅
 9. `feat(data): add InitialCreate migration (Tenants + Identity); retire manual SQL script`
 10. `feat(dev): seed demo tenants and users from user-secrets in Development`
 11. `feat(auth): email/password login endpoint`
