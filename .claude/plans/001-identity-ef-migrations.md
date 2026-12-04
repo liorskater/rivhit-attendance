@@ -1,7 +1,7 @@
 # Plan 001 – ASP.NET Core Identity + EF Core Migrations
 
-**Status:** Steps 0–2 done. Steps 3–5 each require separate approval.
-**Related decisions:** D-003, D-004, D-005, D-006, D-007, D-009 (revised to `int`), D-011, D-013, D-014 (approved); D-010 (approved in principle – DB drop needs separate approval); D-012 (open until the login step).
+**Status:** Steps 0–3 done. Steps 4–5 each require separate approval.
+**Related decisions:** D-003, D-004, D-005, D-006, D-007, D-009 (revised to `int`), D-011, D-013, D-014 (approved); D-010 (done); D-012 (open until the login step).
 
 ## Confirmed facts (2026-12-03)
 
@@ -32,12 +32,17 @@
 - `Program.cs`: `AddDbContext<AppDbContext>(UseSqlServer)`, `AddIdentityCore<AppUser>(...)` with `RequireUniqueEmail = true` (lockout uses Identity defaults: 5 attempts / 5 min); `.AddEntityFrameworkStores<AppDbContext>()`. No `MapIdentityApi`, no Identity UI. `AddSignInManager()` deferred to Step 5 together with `AddAuthentication(...)` (D-012).
 - Verified 2026-12-04: `dotnet build` 0 warnings / 0 errors; API starts and `GET /swagger/v1/swagger.json` returns 200; `dotnet ef dbcontext script` constructs the context without a DB connection and shows `Tenants` + 4 Identity user tables, all keys `int`, no role tables, no EF model warnings.
 
-### Step 3 – InitialCreate migration
+### Step 3 – InitialCreate migration ✅
 - `dotnet ef migrations add InitialCreate --project Rivhit.Api --output-dir Data/Migrations`.
 - Review the generated C#, the model snapshot and `dotnet ef migrations script` output **before** touching the DB. Confirm: Tenants columns/types match D-007, no EF sentinel warning, Tenant and Identity keys are `int`.
 - Reconcile the existing table per D-010 (recommended: re-check `COUNT(*) = 0`, then the developer drops the empty `dbo.Tenants` with explicit approval).
 - Developer runs `dotnet ef database update`.
-- Retire `database/scripts/001_CreateSchema.sql` in the same commit; optionally commit `database/migrations.sql` from `dotnet ef migrations script --idempotent`.
+- Retire `database/scripts/001_CreateSchema.sql`; optionally commit `database/migrations.sql` from `dotnet ef migrations script --idempotent` (not done – the script can be generated on demand, see README).
+- **Result (2026-12-04):**
+  - 3A: `20261204084158_InitialCreate` generated and reviewed – Tenants + 4 Identity user tables, all `int` keys, cascade FKs from user claims/logins/tokens, `Tenants.IsActive DEFAULT 1`, no role tables, no warnings, `has-pending-model-changes` clean.
+  - 3B: applied by the developer with `dotnet ef database update`; six tables present including `__EFMigrationsHistory` (developer-reported).
+  - Manual SQL script retired; README documents migration-based setup.
+  - Known limitation recorded: SqlClient TLS 1.0 warning against local SQL Server Express (DECISIONS.md → Findings).
 
 ### Step 4 – Development seeding
 - `Data/DevDataSeeder.cs`, called from `Program.cs` only when `IsDevelopment()`.
@@ -61,7 +66,8 @@
 7b. `build: add repository-local dotnet-ef 8.0.34 tool manifest` ✅
 7c. `chore(config): add appsettings.example.json, ignore machine-specific Development settings, add README` ✅
 8. `feat(data): add AppDbContext, Tenant and AppUser (int keys) with Identity registration` ✅
-9. `feat(data): add InitialCreate migration (Tenants + Identity); retire manual SQL script`
+9. `feat(data): add InitialCreate migration (Tenants + Identity user tables, int keys)` ✅
+9b. `chore(db): retire manual 001_CreateSchema.sql; document migration-based setup` ✅
 10. `feat(dev): seed demo tenants and users from user-secrets in Development`
 11. `feat(auth): email/password login endpoint`
 

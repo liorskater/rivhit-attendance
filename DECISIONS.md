@@ -23,7 +23,7 @@ Each entry: context, decision, alternatives considered, consequences. Status is 
 **Status:** Approved · 2026-12-03
 
 - **Context:** `dbo.Tenants` was initially created manually with `database/scripts/001_CreateSchema.sql`. Two schema sources (manual SQL + EF) would drift.
-- **Decision:** All schema changes go through EF Core Migrations. Every table, including tables read/written only by Dapper, is modelled in `AppDbContext`. The manual script will be retired when the first migration is created. Migrations are applied explicitly (never automatically at startup).
+- **Decision:** All schema changes go through EF Core Migrations. Every table, including tables read/written only by Dapper, is modelled in `AppDbContext`. The manual script was retired after `InitialCreate` was applied (2026-12-04); it remains in Git history (commit `6d8cc49`). Migrations are applied explicitly (never automatically at startup).
 - **Alternatives:** (a) Manual SQL scripts only (e.g. DbUp) – rejected: Identity schema is easiest to manage with EF. (b) Mixed manual SQL + EF – rejected: drift and ambiguity.
 - **Consequences:** A reviewer can recreate the database with `dotnet ef database update` or a generated idempotent script.
 
@@ -54,7 +54,7 @@ Each entry: context, decision, alternatives considered, consequences. Status is 
 
 - **Decision:** `Tenants(Id INT IDENTITY PK, Name NVARCHAR(200) NOT NULL, IsActive BIT NOT NULL DEFAULT 1)`. *(Originally `BIGINT`; changed to `INT` together with D-009.)*
 - **Consequences:** In EF, `IsActive` needs care: `HasDefaultValue(true)` alone on a `bool` makes EF treat `false` as "not set", omit the column from the INSERT and let the DB default store `1`. Implemented mapping: C# initializer `= true`, `HasDefaultValue(true)` (keeps the DB default for Dapper inserts) and `ValueGeneratedNever()` (EF always sends the value, so `false` is saved). To be re-verified in the generated migration.
-- **Note:** the manually created `dbo.Tenants` in the local database still has `Id BIGINT` (from `001_CreateSchema.sql`); it is replaced per D-010.
+- **Note:** the earlier manually created `dbo.Tenants` had `Id BIGINT`; it was replaced by the EF-created `INT` table per D-010.
 
 ## D-008 – Attendance timestamps come from an external Europe/Zurich time API
 **Status:** Approved · 2026-12-03
@@ -71,13 +71,13 @@ Each entry: context, decision, alternatives considered, consequences. Status is 
 - **Consequences:** All Identity generics must use `int` consistently (mismatches fail at runtime); claims still carry the id as a string, so a small `GetUserId(): int` helper is needed; sequential ids are guessable, so every endpoint must authorize by tenant membership anyway. Changing the key type after the first migration is expensive.
 
 ## D-010 – Reconciling the existing empty `dbo.Tenants` table with the first migration
-**Status:** Approved in principle · 2026-12-03 – option (a). The actual drop is a database change and requires separate explicit approval at the time it is performed.
+**Status:** Done · 2026-12-04 – option (a). The developer applied `InitialCreate` manually with `dotnet ef database update`; `dbo.Tenants` is now the EF-created table. (Reported by the developer; Claude did not connect to the database to verify.)
 
 - **Context:** `InitialCreate` will contain `CREATE TABLE Tenants`; applying it to a database where the table already exists fails.
 - **Options:**
   - (a) **Recommended:** Because the table has 0 rows, drop the empty table manually (with explicit approval, after re-checking the row count) immediately before the first `dotnet ef database update`, and let `InitialCreate` recreate it. No data can be lost; fresh and existing databases end up identical.
   - (b) Baseline: put Tenants in its own first migration and manually insert that migration's row into `__EFMigrationsHistory`. **No longer viable** since D-009 changed the key to `INT`: the existing table has `Id BIGINT`, so the EF model and the database would disagree. (It also added complexity with no data to protect and a differently named default constraint.)
-- **Consequences:** `database/scripts/001_CreateSchema.sql` is retired in the same commit as `InitialCreate`.
+- **Consequences:** `database/scripts/001_CreateSchema.sql` was retired right after `InitialCreate` was committed and applied.
 
 ## D-011 – No global Identity roles
 **Status:** Approved · 2026-12-03
@@ -115,6 +115,7 @@ Noteworthy facts discovered while working on the project (not decisions, not AI 
 | 2026-12-03 | The solution folder was **not a Git repository**, although full commit history is a hard requirement. | Git initialized as the first action of Step 0, before any code change; the existing scaffold was committed unchanged as a baseline. |
 | 2026-12-03 | With SDK 11 installed (default SDK, no `global.json`), `dotnet new tool-manifest` writes `dotnet-tools.json` to the repository root instead of `.config/`. | Kept in the root: both locations are discovered by every SDK, and `dotnet tool restore` / `dotnet ef` work from the solution folder. Tool pinned to `dotnet-ef` 8.0.34 to match the EF Core runtime packages. |
 | 2026-12-03 | Step 2 review: the API **fails at startup** (`builder.Build()` → `AggregateException`: *Unable to resolve service for type 'System.TimeProvider'*). `AddIdentityCore().AddSignInManager()` registers the security-stamp validators, which need `TimeProvider`; in .NET 8 that is registered by `AddAuthentication()`, which is not called yet. Development enables DI validation on build, so startup fails; `dotnet ef` cannot create the DbContext either. | Resolved 2026-12-04 – developer removed `.AddSignInManager()`; it returns in the login step together with `AddAuthentication(...)`. Startup and `dotnet ef` context creation verified. |
+| 2026-12-04 | **Known infrastructure limitation:** when applying `InitialCreate` to the local SQL Server Express instance, Microsoft.Data.SqlClient logged a security warning that the connection negotiated **TLS 1.0**, an insecure protocol that is supported only for backward compatibility (TLS 1.2+ is recommended). The local connection string also uses `TrustServerCertificate=True`. | **Open – accepted for local development only; must be investigated before production.** To check: the SQL Server version/patch level and its TLS 1.2 support, OS (Schannel) protocol settings, and the server certificate. Production requirements: TLS 1.2+ only, `Encrypt=True` with a trusted certificate, no `TrustServerCertificate=True`. |
 
 ---
 
