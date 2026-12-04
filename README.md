@@ -44,7 +44,21 @@ Notes:
 
 ### 3. Database
 
-The schema is managed exclusively by EF Core Migrations. Database setup instructions will be added once the first migration exists.
+The schema is managed exclusively by EF Core Migrations (`Rivhit.Api/Data/Migrations`). Do not create or alter tables manually.
+
+Create the database and apply all migrations:
+
+```powershell
+dotnet ef database update --project Rivhit.Api
+```
+
+To review the SQL first (or apply it manually in SSMS), generate an idempotent script:
+
+```powershell
+dotnet ef migrations script --idempotent --project Rivhit.Api --output migrations.sql
+```
+
+Known limitation: on some local SQL Server Express setups, Microsoft.Data.SqlClient logs a security warning that TLS 1.0 was negotiated. This is accepted for local development only; see the Findings section in [DECISIONS.md](DECISIONS.md).
 
 ### 4. Run
 

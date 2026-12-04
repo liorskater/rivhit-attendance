@@ -16,7 +16,7 @@ Development is done with Claude Code; every step is planned, approved, committed
 ```
 Rivhit.sln
 Rivhit.Api/                  Web API project (the only backend project)
-database/scripts/            Legacy manual SQL (001_CreateSchema.sql) – to be retired once EF migrations own the schema
+Rivhit.Api/Data/Migrations/  EF Core migrations – the only source of truth for the schema
 .claude/plans/               Approved implementation plans, one file per step (NNN-topic.md)
 CLAUDE.md                    This file
 DECISIONS.md                 Decision log + AI corrections log
