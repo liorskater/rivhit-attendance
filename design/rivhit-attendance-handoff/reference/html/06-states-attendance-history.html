@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rivhit Attendance reference: States board, attendance and history</title>
+<!-- Static reference export of the approved design. Mock data only. Reference viewport: 1440 x 1780. -->
+<style>
+@font-face{font-family:'Inter';font-weight:400;font-style:normal;font-display:swap;src:url('../../assets/fonts/inter-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-weight:500;font-style:normal;font-display:swap;src:url('../../assets/fonts/inter-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-weight:600;font-style:normal;font-display:swap;src:url('../../assets/fonts/inter-latin-600-normal.woff2') format('woff2')}
+@font-face{font-family:'Space Grotesk';font-weight:500;font-style:normal;font-display:swap;src:url('../../assets/fonts/space-grotesk-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Space Grotesk';font-weight:600;font-style:normal;font-display:swap;src:url('../../assets/fonts/space-grotesk-latin-600-normal.woff2') format('woff2')}
+body{margin:0}
+a{color:#1F5FD1}a:hover{color:#1A4FB0}
+.b,.b *{box-sizing:border-box}
+.b{width:1440px;min-height:1780px;padding:48px;background:#F6F7F9;color:#0F1B2D;font-family:'Inter',system-ui,sans-serif;font-size:13px;line-height:1.45;display:flex;flex-direction:column;gap:32px}
+.b h1{margin:0;font:600 28px/1.2 'Space Grotesk','Inter',system-ui,sans-serif;letter-spacing:-0.02em}
+.b h2{margin:0 0 12px;font:600 12px/1.4 'Inter',system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#4A5668}
+.b h3{margin:0;font:600 13px/1.3 'Inter',system-ui,sans-serif}
+.b h4{margin:0;font:600 18px/1.25 'Space Grotesk','Inter',system-ui,sans-serif;letter-spacing:-0.01em}
+.b p{margin:0}
+.lead{color:#4A5668;font-size:14px;margin-top:6px !important}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.t{background:#fff;border:1px solid #E3E6EB;border-radius:12px;display:flex;flex-direction:column}
+.th{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid #E3E6EB;min-height:45px}
+.n{min-width:24px;height:24px;padding:0 6px;border-radius:6px;background:#0F1B2D;color:#fff;font:600 12px/24px 'Space Grotesk','Inter',sans-serif;text-align:center;flex:none}
+.code{margin-left:auto;font-size:11px;font-weight:600;padding:2px 6px;border-radius:4px;background:#F0F2F5;color:#4A5668;white-space:nowrap}
+.tb{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1}
+.push{margin-top:auto}
+.note{padding:10px 16px;border-top:1px solid #E3E6EB;font-size:12px;color:#4A5668}
+.sub{color:#4A5668}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-weight:600;font-size:12px;align-self:flex-start}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pg{background:#E8F5EE;color:#125C37}
+.pn{background:#F0F2F5;color:#4A5668}
+.pb{background:#EAF1FD;color:#1A4FB0}
+.pw{background:#FFF4E5;color:#7A3D00}
+.btn{height:40px;padding:0 14px;border-radius:8px;border:1px solid transparent;font:600 13px 'Inter',system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.btn.pr{background:#1F5FD1;color:#fff}
+.btn.se{background:#fff;border-color:#CED3DB;color:#0F1B2D}
+.btn:disabled{background:#F0F2F5;color:#6B7686;border-color:transparent;cursor:not-allowed}
+.btn.busy:disabled{background:#1F5FD1;color:#fff;opacity:.8}
+.btn:focus-visible{outline:2px solid #1F5FD1;outline-offset:2px}
+.row{display:flex;gap:8px}
+.row .btn{flex:1}
+.spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes sl{0%{left:-40%}100%{left:100%}}
+@media (prefers-reduced-motion:reduce){.spin,.bar::after{animation-duration:2.4s}}
+.bar{height:3px;border-radius:2px;background:#EAF1FD;overflow:hidden;position:relative}
+.bar::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:40%;background:#1F5FD1;border-radius:2px;animation:sl 1.4s ease-in-out infinite}
+.msg{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:8px;border:1px solid;font-size:12.5px}
+.msg .ic{margin-top:1px}
+.msg b{display:block;font-weight:600}
+.msg .btn{display:flex;width:fit-content;height:32px;margin-top:8px;font-size:12.5px}
+.err{background:#FDECEA;border-color:#F1B8B0;color:#8F1D13}
+.warn{background:#FFF4E5;border-color:#F0CD9B;color:#7A3D00}
+.ok{background:#E8F5EE;border-color:#B5DCC5;color:#125C37}
+.sk{height:12px;border-radius:4px;background:#E3E6EB}
+.hr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid #E3E6EB;font-variant-numeric:tabular-nums}
+.hr:first-child{border-top:0;padding-top:0}
+.hr small{display:block;font-size:12px;color:#4A5668}
+.hr strong{font-weight:600}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.open{background:#F4FAF6;margin:0 -16px;padding-left:16px;padding-right:16px}
+.empty{align-items:center;text-align:center;justify-content:center;gap:8px}
+.badge{width:40px;height:40px;border-radius:50%;background:#F0F2F5;color:#4A5668;display:inline-flex;align-items:center;justify-content:center}
+</style>
+</head>
+<body>
+<div class="b">
+
+<div>
+<h1>States board · Attendance and history</h1>
+<p class="lead">States 10–24. Clock In always sits left and Clock Out right; only the enabled state changes. Every timestamp shown is the one the server returned.</p>
+</div>
+
+<section>
+<h2>Attendance · AttendanceStatusCard, AttendanceActions, FeedbackMessage</h2>
+<div class="g4">
+
+<article class="t">
+<header class="th"><span class="n">10</span><h3>Not clocked in</h3></header>
+<div class="tb">
+<span class="pill pn">Not clocked in</span>
+<h4>Ready to start</h4>
+<p class="sub">No open shift at Limmat Logistik AG.</p>
+<div class="row push"><button type="button" class="btn pr">Clock In</button><button type="button" class="btn" disabled="disabled">Clock Out</button></div>
+</div>
+<p class="note">Default state when the status call reports no open shift.</p>
+</article>
+
+<article class="t">
+<header class="th"><span class="n">11</span><h3>Clock In, request loading</h3></header>
+<div class="tb">
+<span class="pill pb">Confirming</span>
+<h4>Clocking you in…</h4>
+<p class="sub" role="status">Getting the official Zurich time. This can take a few seconds.</p>
+<div class="bar" role="progressbar" aria-label="Clock in request in progress"></div>
+<div class="row push"><button type="button" class="btn pr busy" disabled="disabled" aria-busy="true"><span class="spin" aria-hidden="true"></span>Clocking in…</button><button type="button" class="btn" disabled="disabled">Clock Out</button></div>
+</div>
+<p class="note">Both buttons and the company selector are disabled. No time is shown yet.</p>
+</article>
+
+<article class="t">
+<header class="th"><span class="n">12</span><h3>Clocked in, confirmed</h3><span class="code">200</span></header>
+<div class="tb">
+<span class="pill pg">On shift</span>
+<h4>You're clocked in</h4>
+<div class="msg ok" role="status"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><path d="M22 4 12 14.01l-3-3"></path></svg><span><b>Clocked in at 08:02:14 CET</b>Fri, 4 Dec 2026 · confirmed by the server</span></div>
+<div class="row push"><button type="button" class="btn" disabled="disabled">Clock In</button><button type="button" class="btn pr">Clock Out</button></div>
+</div>
+<p class="note">Shown only after the server responds. An open row is added to history.</p>
+</article>
+
+<article class="t">
+<header class="th"><span class="n">13</span><h3>Clock Out, request loading</h3></header>
+<div class="tb">
+<span class="pill pb">Confirming</span>
+<h4>Clocking you out…</h4>
+<p class="sub" role="status">Getting the official Zurich time. This can take a few seconds.</p>
+<div class="bar" role="progressbar" aria-label="Clock out request in progress"></div>
+<div class="row push"><button type="button" class="btn" disabled="disabled">Clock In</button><button type="button" class="btn pr busy" disabled="disabled" aria-busy="true"><span class="spin" aria-hidden="true"></span>Clocking out…</button></div>
+</div>
+<p class="note">The shift still counts as open until the server confirms.</p>
+</article>
+
+<article class="t">
+<header class="th"><span class="n">14</span><h3>Clocked out, confirmed</h3><span class="code">200</span></header>
+<div class="tb">
+<span class="pill pn">Not clocked in</span>
+<h4>Shift complete</h4>
+<div class="msg ok" role="status"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><path d="M22 4 12 14.01l-3-3"></path></svg><span><b>Clocked out at 17:04:51 CET</b>Shift length 9 h 02 min. History is updated.</span></div>
+<div class="hr" style="border-top:0;padding:0"><span><strong>Fri, 4 Dec 2026</strong><small>In 08:02 · Out 17:04 CET</small></span><span class="tag pn">Completed</span></div>
+<div class="row push"><button type="button" class="btn pr">Clock In</button><button type="button" class="btn" disabled="disabled">Clock Out</button></div>
+</div>
+<p class="note">History refetches; the open row becomes Completed with its duration.</p>
+</article>
+
+<article class="t">
+<header class="th"><span class="n">15</span><h3>Already clocked in</h3><span class="code">409</span></header>
+<div class="tb">
+<span class="pill pg">On shift</span>
+<h4>You're clocked in</h4>
+<div class="msg warn" role="alert"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><span><b>You're already clocked in.</b>Your shift started at 08:02:14 CET. Nothing new was recorded.</span></div>
+<div class="row push"><button type="button" class="btn" disabled="disabled">Clock In</button><button type="button" class="btn pr">Clock Out</button></div>
+</div>
+<p class="note">Status is refetched first, then the card shows the real open shift.</p>
+</article>
+
+<article class="t">
+<header class="th"><span class="n">16</span><h3>Clock Out with no active shift</h3><span class="code">409</span></header>
+<div class="tb">
+<span class="pill pn">Not clocked in</span>
+<h4>Ready to start</h4>
+<div class="msg warn" role="alert"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><span><b>There's no open shift to clock out of.</b>Nothing was recorded. Clock in to start a new shift.</span></div>
+<div class="row push"><button type="button" class="btn pr">Clock In</button><button type="button" class="btn" disabled="disabled">Clock Out</button></div>
+</div>
+<p class="note">Status is refetched first, then Clock In becomes the available action.</p>
+</article>
+
+<article class="t">
+<header class="th"><span class="n">17</span><h3>Invalid Clock Out time</h3><span class="code">409</span></header>
+<div class="tb">
+<span class="pill pg">On shift</span>
+<h4>You're still clocked in</h4>
+<div class="msg err" role="alert"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><span><b>Clock out wasn't recorded.</b>The official time must be later than your clock in at 08:02:14 CET. Try again in a moment.</span></div>
+<div class="row push"><button type="button" class="btn" disabled="disabled">Clock In</button><button type="button" class="btn pr">Clock Out</button></div>
+</div>
+<p class="note">The shift stays open. Clock Out is offered again after the status refetch.</p>
+</article>
+
+<article class="t">
+<header class="th"><span class="n">18</span><h3>Access denied for this company</h3><span class="code">403</span></header>
+<div class="tb">
+<span class="pill pw">No access</span>
+<h4>Attendance unavailable</h4>
+<div class="msg err" role="alert"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z"></path><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><span><b>You don't have access to Seefeld Consulting GmbH.</b>Choose another company or contact your administrator.</span></div>
+<div class="row push"><button type="button" class="btn" disabled="disabled">Clock In</button><button type="button" class="btn" disabled="disabled">Clock Out</button></div>
+</div>
+<p class="note">Both actions stay disabled and history is hidden until another company is selected.</p>
+</article>
+
+<article class="t">
+<header class="th"><span class="n">19</span><h3>Time provider unavailable</h3><span class="code">503</span></header>
+<div class="tb">
+<span class="pill pn">Not clocked in</span>
+<h4>Ready to start</h4>
+<div class="msg warn" role="alert"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span><b>The official time service is unavailable.</b>Nothing was recorded.<button type="button" class="btn se">Retry Clock In</button></span></div>
+<div class="row push"><button type="button" class="btn pr">Clock In</button><button type="button" class="btn" disabled="disabled">Clock Out</button></div>
+</div>
+<p class="note">The server recorded nothing, so the previous state is restored after a status refetch. Retry repeats the same action.</p>
+</article>
+
+<article class="t">
+<header class="th"><span class="n">20</span><h3>Network failure, result unknown</h3><span class="code">timeout · offline</span></header>
+<div class="tb">
+<span class="pill pw">Status unknown</span>
+<h4>We couldn't confirm that</h4>
+<div class="msg warn" role="alert"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span><b>Your request may or may not have been recorded.</b>Check your current status before trying again.<button type="button" class="btn pr">Refresh status</button></span></div>
+<div class="row push"><button type="button" class="btn" disabled="disabled">Clock In</button><button type="button" class="btn" disabled="disabled">Clock Out</button></div>
+</div>
+<p class="note">No retry is offered. Both actions unlock only after the status call succeeds.</p>
+</article>
+
+</div>
+</section>
+
+<section>
+<h2>History · AttendanceHistory</h2>
+<div class="g4">
+
+<article class="t">
+<header class="th"><span class="n">21</span><h3>Loading</h3></header>
+<div class="tb" aria-busy="true">
+<div class="hr"><span style="display:flex;flex-direction:column;gap:8px;flex:1"><span class="sk" style="width:50%"></span><span class="sk" style="width:70%"></span></span><span class="sk" style="width:64px;height:22px;border-radius:999px"></span></div>
+<div class="hr"><span style="display:flex;flex-direction:column;gap:8px;flex:1"><span class="sk" style="width:46%"></span><span class="sk" style="width:74%"></span></span><span class="sk" style="width:64px;height:22px;border-radius:999px"></span></div>
+<div class="hr"><span style="display:flex;flex-direction:column;gap:8px;flex:1"><span class="sk" style="width:52%"></span><span class="sk" style="width:66%"></span></span><span class="sk" style="width:64px;height:22px;border-radius:999px"></span></div>
+</div>
+<p class="note">Three static skeleton rows on first load and on company switch.</p>
+</article>
+
+<article class="t">
+<header class="th"><span class="n">22</span><h3>Empty</h3></header>
+<div class="tb empty">
+<span class="badge"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"></path><path d="M12 6v6l4 2"></path></svg></span>
+<h4>No attendance yet</h4>
+<p class="sub">Your shifts will appear here after your first clock in.</p>
+</div>
+<p class="note">Shown when the history call succeeds with no records.</p>
+</article>
+
+<article class="t">
+<header class="th"><span class="n">23</span><h3>Populated</h3></header>
+<div class="tb" style="gap:0">
+<div class="hr open"><span><strong>Fri, 4 Dec 2026</strong><small>In 08:02 CET · not clocked out</small></span><span class="tag pg">Open</span></div>
+<div class="hr"><span><strong>Thu, 3 Dec 2026</strong><small>In 07:58 · Out 17:04 CET · 9 h 06 min</small></span><span class="tag pn">Completed</span></div>
+<div class="hr"><span><strong>Wed, 2 Dec 2026</strong><small>In 08:11 · Out 16:47 CET · 8 h 36 min</small></span><span class="tag pn">Completed</span></div>
+</div>
+<p class="note">Newest first. An open shift has a tinted row, an Open tag and no duration.</p>
+</article>
+
+<article class="t">
+<header class="th"><span class="n">24</span><h3>Fetch error</h3></header>
+<div class="tb empty">
+<span class="badge" style="background:#FDECEA;color:#8F1D13"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg></span>
+<h4>History couldn't be loaded</h4>
+<p class="sub">Your attendance status above is not affected.</p>
+<button type="button" class="btn se">Try again</button>
+</div>
+<p class="note">Scoped to the history card. Clock In and Clock Out keep working.</p>
+</article>
+
+</div>
+</section>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rivhit Attendance reference: Login, desktop</title>
+<!-- Static reference export of the approved design. Mock data only. Reference viewport: 1440 x 900. -->
+<style>
+@font-face{font-family:'Inter';font-weight:400;font-style:normal;font-display:swap;src:url('../../assets/fonts/inter-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-weight:500;font-style:normal;font-display:swap;src:url('../../assets/fonts/inter-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-weight:600;font-style:normal;font-display:swap;src:url('../../assets/fonts/inter-latin-600-normal.woff2') format('woff2')}
+@font-face{font-family:'Space Grotesk';font-weight:500;font-style:normal;font-display:swap;src:url('../../assets/fonts/space-grotesk-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Space Grotesk';font-weight:600;font-style:normal;font-display:swap;src:url('../../assets/fonts/space-grotesk-latin-600-normal.woff2') format('woff2')}
+body{margin:0}
+a{color:#1F5FD1}a:hover{color:#1A4FB0}
+*{box-sizing:border-box}
+button,input{font-family:inherit}
+button:focus-visible{outline:2px solid #1F5FD1;outline-offset:2px}
+input:focus-visible{outline:2px solid #1F5FD1;outline-offset:1px}
+input::placeholder{color:#5F6B7C}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn-primary:hover{background:#1A4FB0 !important}
+.btn-ghost:hover{background:#F0F2F5 !important}
+</style>
+</head>
+<body>
+<div style="min-height: 100vh; background: #F6F7F9; color: #0F1B2D; font-family: 'Inter', system-ui, sans-serif; font-size: 14px; line-height: 1.5; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 24px">
+<main style="width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 24px">
+
+<div style="display: flex; align-items: center; justify-content: center; gap: 10px">
+<span style="width: 32px; height: 32px; border-radius: 8px; background: #1F5FD1; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"></path><path d="M12 6v6l4 2"></path></svg></span>
+<span style="font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif; font-weight: 600; font-size: 18px; letter-spacing: -0.01em">Rivhit <span style="font-weight: 500; color: #4A5668">Attendance</span></span>
+</div>
+
+<form style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 12px; padding: 32px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif; font-size: 24px; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em">Sign in</h1>
+<p style="margin: 0; color: #4A5668">Use your work account to clock in and out.</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="login-email" style="font-size: 13px; font-weight: 500">Email</label>
+<input id="login-email" type="email" autocomplete="username" placeholder="name@company.com" style="height: 44px; width: 100%; padding: 0 12px; background: #FFFFFF; border: 1px solid #CED3DB; border-radius: 8px; font-size: 15px; color: #0F1B2D">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="login-password" style="font-size: 13px; font-weight: 500">Password</label>
+<div style="position: relative">
+<input id="login-password" type="password" autocomplete="current-password" placeholder="Enter your password" style="height: 44px; width: 100%; padding: 0 48px 0 12px; background: #FFFFFF; border: 1px solid #CED3DB; border-radius: 8px; font-size: 15px; color: #0F1B2D">
+<button type="button" class="btn-ghost" aria-label="Show password" aria-pressed="false" style="position: absolute; top: 2px; right: 2px; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 0; border-radius: 6px; color: #4A5668; cursor: pointer">
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"></path></svg>
+</button>
+</div>
+</div>
+</div>
+
+<button type="submit" class="btn-primary" style="height: 48px; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #1F5FD1; color: #FFFFFF; border: 0; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer">Sign In</button>
+</form>
+
+<p style="margin: 0; text-align: center; font-size: 13px; color: #5F6B7C">Trouble signing in? Contact your company administrator.</p>
+</main>
+</div>
+</body>
+</html>

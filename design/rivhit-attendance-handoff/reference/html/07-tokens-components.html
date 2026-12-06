@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rivhit Attendance reference: Design tokens and component breakdown</title>
+<!-- Static reference export of the approved design. Mock data only. Reference viewport: 1440 x 1660. -->
+<style>
+@font-face{font-family:'Inter';font-weight:400;font-style:normal;font-display:swap;src:url('../../assets/fonts/inter-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-weight:500;font-style:normal;font-display:swap;src:url('../../assets/fonts/inter-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-weight:600;font-style:normal;font-display:swap;src:url('../../assets/fonts/inter-latin-600-normal.woff2') format('woff2')}
+@font-face{font-family:'Space Grotesk';font-weight:500;font-style:normal;font-display:swap;src:url('../../assets/fonts/space-grotesk-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Space Grotesk';font-weight:600;font-style:normal;font-display:swap;src:url('../../assets/fonts/space-grotesk-latin-600-normal.woff2') format('woff2')}
+body{margin:0}
+a{color:#1F5FD1}a:hover{color:#1A4FB0}
+.b,.b *{box-sizing:border-box}
+.b{width:1440px;min-height:1660px;padding:48px;background:#F6F7F9;color:#0F1B2D;font-family:'Inter',system-ui,sans-serif;font-size:13px;line-height:1.45;display:flex;flex-direction:column;gap:32px}
+.b h1{margin:0;font:600 28px/1.2 'Space Grotesk','Inter',system-ui,sans-serif;letter-spacing:-0.02em}
+.b h2{margin:0 0 12px;font:600 12px/1.4 'Inter',system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#4A5668}
+.b p{margin:0}
+.lead{color:#4A5668;font-size:14px;margin-top:6px !important}
+.cols{display:grid;grid-template-columns:560px minmax(0,1fr);gap:32px;align-items:start}
+.col{display:flex;flex-direction:column;gap:28px}
+.card{background:#fff;border:1px solid #E3E6EB;border-radius:12px;padding:20px}
+.sub{color:#4A5668}
+.mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:12px}
+.sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 12px}
+.sw div{display:flex;flex-direction:column;gap:2px;font-size:12px}
+.sw i{display:block;height:36px;border-radius:8px;border:1px solid #E3E6EB;margin-bottom:4px}
+.sw b{font-weight:600}
+.ty{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:baseline}
+.ty span:nth-child(even){text-align:right;color:#4A5668;font-size:12px;white-space:nowrap}
+.sp{display:flex;align-items:flex-end;gap:14px}
+.sp div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#4A5668}
+.sp i{display:block;background:#BCD2F7;border-radius:2px;width:20px}
+.shape{display:flex;gap:12px;margin-top:20px}
+.shape div{flex:1;height:52px;background:#fff;border:1px solid #CED3DB;display:flex;align-items:center;justify-content:center;font-size:12px;color:#4A5668;text-align:center}
+.btn{height:44px;padding:0 16px;border-radius:8px;border:1px solid transparent;font:600 14px 'Inter',system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.btn.pr{background:#1F5FD1;color:#fff}
+.btn.se{background:#fff;border-color:#CED3DB;color:#0F1B2D}
+.btn:disabled{background:#F0F2F5;color:#6B7686;border-color:transparent;cursor:not-allowed}
+.btn.busy:disabled{background:#1F5FD1;color:#fff;opacity:.8}
+.btn.fo{outline:2px solid #1F5FD1;outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.tree{display:flex;flex-direction:column;gap:8px}
+.node{border:1px solid #CED3DB;border-radius:8px;padding:10px 12px;background:#fff;display:flex;flex-direction:column;gap:8px}
+.node>b{font-weight:600}
+.node>b small{font-weight:400;color:#4A5668;font-size:12px;margin-left:6px}
+.kids{display:flex;gap:8px}
+.kids .node{flex:1;background:#F6F7F9;border-color:#E3E6EB}
+.leaf{display:inline-flex;align-self:flex-start;padding:2px 8px;border-radius:6px;background:#EAF1FD;color:#1A4FB0;font-size:12px;font-weight:600}
+.tbl{display:grid;grid-template-columns:168px minmax(0,1fr) 84px;font-size:12.5px}
+.tbl>span{padding:10px 12px 10px 0;border-top:1px solid #E3E6EB}
+.tbl>span.h{border-top:0;padding-top:0;font-size:12px;font-weight:600;color:#4A5668}
+.tbl>span b{font-weight:600}
+.tbl>span:nth-child(3n){padding-right:0;text-align:right;color:#4A5668;font-variant-numeric:tabular-nums}
+.rules{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;counter-reset:r}
+.rules li{display:flex;gap:10px;counter-increment:r}
+.rules li::before{content:counter(r);flex:none;width:22px;height:22px;border-radius:6px;background:#0F1B2D;color:#fff;font:600 12px/22px 'Space Grotesk','Inter',sans-serif;text-align:center}
+.rules b{font-weight:600}
+pre{margin:0;padding:14px 16px;background:#0F1B2D;color:#E3E6EB;border-radius:8px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:12px;line-height:1.6;white-space:pre-wrap}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+</style>
+</head>
+<body>
+<div class="b">
+
+<div>
+<h1>Design tokens and React component breakdown</h1>
+<p class="lead">Everything on the screens is built from the values on the left and the eight components on the right. Plain React and one CSS file are enough.</p>
+</div>
+
+<div class="cols">
+
+<div class="col">
+
+<section>
+<h2>Colors</h2>
+<div class="card sw">
+<div><i style="background:#F6F7F9"></i><b>bg</b><span class="mono sub">#F6F7F9</span></div>
+<div><i style="background:#FFFFFF"></i><b>surface</b><span class="mono sub">#FFFFFF</span></div>
+<div><i style="background:#E3E6EB"></i><b>border</b><span class="mono sub">#E3E6EB</span></div>
+<div><i style="background:#CED3DB"></i><b>border-strong</b><span class="mono sub">#CED3DB</span></div>
+<div><i style="background:#0F1B2D"></i><b>text</b><span class="mono sub">#0F1B2D</span></div>
+<div><i style="background:#4A5668"></i><b>text-secondary</b><span class="mono sub">#4A5668</span></div>
+<div><i style="background:#5F6B7C"></i><b>text-muted</b><span class="mono sub">#5F6B7C</span></div>
+<div><i style="background:#F0F2F5"></i><b>disabled</b><span class="mono sub">#F0F2F5</span></div>
+<div><i style="background:#1F5FD1"></i><b>primary</b><span class="mono sub">#1F5FD1</span></div>
+<div><i style="background:#1A4FB0"></i><b>primary-hover</b><span class="mono sub">#1A4FB0</span></div>
+<div><i style="background:#EAF1FD"></i><b>primary-tint</b><span class="mono sub">#EAF1FD</span></div>
+<div><i style="background:#177245"></i><b>success</b><span class="mono sub">#177245</span></div>
+<div><i style="background:#E8F5EE"></i><b>success-tint</b><span class="mono sub">#E8F5EE</span></div>
+<div><i style="background:#8F1D13"></i><b>danger</b><span class="mono sub">#8F1D13</span></div>
+<div><i style="background:#FDECEA"></i><b>danger-tint</b><span class="mono sub">#FDECEA</span></div>
+<div><i style="background:#7A3D00"></i><b>warning</b><span class="mono sub">#7A3D00</span></div>
+<div><i style="background:#FFF4E5"></i><b>warning-tint</b><span class="mono sub">#FFF4E5</span></div>
+</div>
+</section>
+
+<section>
+<h2>Typography</h2>
+<div class="card ty">
+<span style="font:600 36px/1.15 'Space Grotesk','Inter',sans-serif;letter-spacing:-0.02em">You're clocked in</span><span>Space Grotesk 600 · 36/1.15 · 28 mobile</span>
+<span style="font:600 28px/1.2 'Space Grotesk','Inter',sans-serif;font-variant-numeric:tabular-nums">08:02:14</span><span>Space Grotesk 600 · 28 · tabular</span>
+<span style="font:600 24px/1.2 'Space Grotesk','Inter',sans-serif">Sign in</span><span>Space Grotesk 600 · 24</span>
+<span style="font:600 16px/1.4 'Inter',sans-serif">Recent attendance</span><span>Inter 600 · 16</span>
+<span style="font:400 16px/1.5 'Inter',sans-serif">Your shift is open.</span><span>Inter 400 · 16/1.5</span>
+<span style="font:400 14px/1.5 'Inter',sans-serif">Body and table text</span><span>Inter 400 · 14/1.5</span>
+<span style="font:600 12px/1.4 'Inter',sans-serif;color:#4A5668">Last confirmed clock in</span><span>Inter 600 · 12</span>
+</div>
+</section>
+
+<section>
+<h2>Spacing, borders and shape</h2>
+<div class="card">
+<div class="sp">
+<div><i style="height:4px"></i>4</div>
+<div><i style="height:8px"></i>8</div>
+<div><i style="height:12px"></i>12</div>
+<div><i style="height:16px"></i>16</div>
+<div><i style="height:24px"></i>24</div>
+<div><i style="height:32px"></i>32</div>
+<div><i style="height:48px"></i>48</div>
+<p class="sub" style="margin-left:12px;align-self:center">Card padding 32 desktop, 20 mobile. Gap between cards 24 desktop, 16 mobile.</p>
+</div>
+<div class="shape">
+<div style="border-radius:8px">Radius 8<br>inputs, buttons</div>
+<div style="border-radius:12px">Radius 12<br>cards</div>
+<div style="border-radius:999px">Radius 999<br>status pills</div>
+<div style="border-radius:8px;outline:2px solid #1F5FD1;outline-offset:2px;border-color:#1F5FD1">Focus ring<br>2px, offset 2</div>
+</div>
+<p class="sub" style="margin-top:16px">Borders are 1px: border on cards and dividers, border-strong on inputs and secondary buttons. No shadows except the selector menu.</p>
+</div>
+</section>
+
+<section>
+<h2>Buttons</h2>
+<div class="card">
+<div class="btns">
+<button type="button" class="btn pr">Primary</button>
+<button type="button" class="btn se">Secondary</button>
+<button type="button" class="btn" disabled="disabled">Disabled</button>
+<button type="button" class="btn pr busy" disabled="disabled" aria-busy="true"><span class="spin" aria-hidden="true"></span>Working…</button>
+<button type="button" class="btn pr fo">Focused</button>
+</div>
+<p class="sub" style="margin-top:16px">Heights: 44 default, 52 for Clock In and Clock Out on desktop, 56 on mobile. A busy button keeps its color, swaps its label and is disabled.</p>
+</div>
+</section>
+
+</div>
+
+<div class="col">
+
+<section>
+<h2>Component tree</h2>
+<div class="card tree">
+<div class="kids">
+<div class="node" style="background:#fff;border-color:#CED3DB;flex:0 0 180px"><b>LoginPage</b><span class="leaf">FeedbackMessage</span></div>
+<div class="node" style="background:#fff;border-color:#CED3DB"><b>AttendancePage<small>owns all state and every API call</small></b>
+<div class="kids">
+<div class="node"><b>Header</b><span class="leaf">TenantSelector</span></div>
+<div class="node"><b>AttendanceStatusCard</b><span class="leaf">FeedbackMessage</span><span class="leaf">AttendanceActions</span></div>
+<div class="node"><b>AttendanceHistory</b></div>
+</div>
+</div>
+</div>
+<p class="sub">Two levels deep. Children are presentational: they receive props and callbacks and hold no server data.</p>
+</div>
+</section>
+
+<section>
+<h2>Components</h2>
+<div class="card tbl">
+<span class="h">Component</span><span class="h">Renders · props</span><span class="h">States</span>
+<span><b>LoginPage</b></span><span>Brand, email, password with show/hide, Sign In. Local state: email, password, showPassword, submitting, error.</span><span>1–5</span>
+<span><b>AttendancePage</b></span><span>Loads companies, status and history. Holds selectedCompanyId, shift, pending, feedback, history.</span><span>9, 18</span>
+<span><b>Header</b></span><span>Brand, employee name, company, Log out. Props: employeeName, companies, selectedId, onSelect, onLogout, disabled.</span><span>6–8</span>
+<span><b>TenantSelector</b></span><span>Plain text for one company, a select for several. Disabled while a request is pending.</span><span>6–8</span>
+<span><b>AttendanceStatusCard</b></span><span>Status pill, heading, explanation, last confirmed clock in, timezone label. Props: shift, pending, lastClockIn, feedback.</span><span>10–20</span>
+<span><b>AttendanceActions</b></span><span>Clock In and Clock Out. Props: canClockIn, canClockOut, pending, onClockIn, onClockOut.</span><span>10–20</span>
+<span><b>AttendanceHistory</b></span><span>Skeleton, empty, rows or error. Props: status, rows, onRetry.</span><span>21–24</span>
+<span><b>FeedbackMessage</b></span><span>One inline banner. Props: tone (success, warning, error, info), title, children, action. Uses role alert or status.</span><span>all</span>
+</div>
+</section>
+
+<section>
+<h2>Behavior rules</h2>
+<div class="card">
+<ol class="rules">
+<li><span><b>One request at a time.</b> While pending is set, both actions and the company selector are disabled.</span></li>
+<li><span><b>The server confirms, the UI repeats.</b> Success and every timestamp come from the response body. The display clock is never sent or stored.</span></li>
+<li><span><b>Refetch before re-offering.</b> After 409, 503 or a network failure, load the current shift status, then enable the action that matches it.</span></li>
+<li><span><b>Unknown means locked.</b> If the status refetch also fails, only Refresh status is available.</span></li>
+<li><span><b>Switching company resets the page.</b> Clear status, history and feedback, then load both for the new company.</span></li>
+<li><span><b>401 anywhere returns to Login</b> with the session expired notice. 403 shows the no access card.</span></li>
+</ol>
+</div>
+</section>
+
+<section>
+<h2>State shape and Zurich time formatting</h2>
+<div class="two">
+<pre>shift:    'loading' | 'none' | 'open'
+        | 'unknown' | 'forbidden'
+pending:  null | 'clockIn' | 'clockOut'
+feedback: null | { tone, title, text,
+                   action? }
+history:  { status: 'loading' | 'ready'
+          | 'error', rows: [] }</pre>
+<pre>new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Zurich',
+  weekday: 'short', day: 'numeric',
+  month: 'short', year: 'numeric',
+  hour: '2-digit', minute: '2-digit',
+  second: '2-digit',
+  timeZoneName: 'short'
+}).format(new Date(serverIso))</pre>
+</div>
+<p class="sub" style="margin-top:12px">The formatter prints CET in winter and CEST in summer from the server's ISO timestamp, so daylight saving needs no extra code and the browser's own timezone never matters.</p>
+</section>
+
+</div>
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rivhit Attendance reference: Attendance dashboard, desktop</title>
+<!-- Static reference export of the approved design. Mock data only. Reference viewport: 1440 x 1060. -->
+<style>
+@font-face{font-family:'Inter';font-weight:400;font-style:normal;font-display:swap;src:url('../../assets/fonts/inter-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-weight:500;font-style:normal;font-display:swap;src:url('../../assets/fonts/inter-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-weight:600;font-style:normal;font-display:swap;src:url('../../assets/fonts/inter-latin-600-normal.woff2') format('woff2')}
+@font-face{font-family:'Space Grotesk';font-weight:500;font-style:normal;font-display:swap;src:url('../../assets/fonts/space-grotesk-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Space Grotesk';font-weight:600;font-style:normal;font-display:swap;src:url('../../assets/fonts/space-grotesk-latin-600-normal.woff2') format('woff2')}
+body{margin:0}
+a{color:#1F5FD1}a:hover{color:#1A4FB0}
+*{box-sizing:border-box}
+button{font-family:inherit}
+button:focus-visible{outline:2px solid #1F5FD1;outline-offset:2px}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn-primary:hover{background:#1A4FB0 !important}
+.btn-ghost:hover{background:#F0F2F5 !important}
+</style>
+</head>
+<body>
+<div style="min-height: 100vh; background: #F6F7F9; color: #0F1B2D; font-family: 'Inter', system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+<header style="background: #FFFFFF; border-bottom: 1px solid #E3E6EB">
+<div style="max-width: 1120px; margin: 0 auto; padding: 12px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="width: 28px; height: 28px; border-radius: 8px; background: #1F5FD1; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"></path><path d="M12 6v6l4 2"></path></svg></span>
+<span style="font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif; font-weight: 600; font-size: 16px; letter-spacing: -0.01em">Rivhit <span style="font-weight: 500; color: #4A5668">Attendance</span></span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<button type="button" class="btn-ghost" aria-haspopup="listbox" style="height: 44px; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px; background: #FFFFFF; border: 1px solid #CED3DB; border-radius: 8px; font-size: 14px; font-weight: 500; color: #0F1B2D; cursor: pointer">
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color: #4A5668"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path><path d="M10 6h4M10 10h4M10 14h4M10 18h4"></path></svg>
+<span>Limmat Logistik AG</span>
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color: #4A5668"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+<span aria-hidden="true" style="width: 1px; height: 24px; background: #E3E6EB"></span>
+<div style="display: flex; align-items: center; gap: 8px">
+<span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #EAF1FD; color: #1A4FB0; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">AK</span>
+<span style="font-weight: 500">Anna Keller</span>
+</div>
+<button type="button" class="btn-ghost" style="height: 44px; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px; background: transparent; border: 0; border-radius: 8px; font-size: 14px; font-weight: 500; color: #4A5668; cursor: pointer">
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5"></path><path d="M21 12H9"></path></svg>
+<span>Log out</span>
+</button>
+</div>
+</div>
+</header>
+
+<main style="max-width: 920px; margin: 0 auto; padding: 40px 32px 56px; display: flex; flex-direction: column; gap: 24px">
+
+<section aria-labelledby="status-title" style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 12px; padding: 32px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
+<span style="display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px; border-radius: 999px; background: #E8F5EE; color: #125C37; font-size: 13px; font-weight: 600"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #177245"></span>On shift</span>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 13px; color: #4A5668">
+<span style="display: inline-flex; align-items: center; gap: 6px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"></path><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>Europe/Zurich · CET (UTC+1)</span>
+<span aria-hidden="true" style="width: 1px; height: 16px; background: #E3E6EB"></span>
+<span>Zurich now <span style="font-weight: 600; color: #0F1B2D; font-variant-numeric: tabular-nums">14:36</span> <span style="color: #5F6B7C">· display only</span></span>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 id="status-title" style="margin: 0; font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif; font-size: 36px; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em">You're clocked in</h1>
+<p style="margin: 0; font-size: 16px; color: #4A5668; max-width: 560px">Your shift at Limmat Logistik AG is open. Clock out when you finish.</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px">
+<div style="background: #F6F7F9; border-radius: 8px; padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12px; font-weight: 600; color: #4A5668">Last confirmed clock in</span>
+<span style="display: flex; align-items: baseline; gap: 8px"><span style="font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif; font-size: 28px; line-height: 1.2; font-weight: 600; font-variant-numeric: tabular-nums">08:02:14</span><span style="font-size: 14px; font-weight: 600; color: #4A5668">CET</span></span>
+<span style="font-size: 13px; color: #4A5668">Fri, 4 Dec 2026</span>
+</div>
+<div style="background: #F6F7F9; border-radius: 8px; padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12px; font-weight: 600; color: #4A5668">Recorded by</span>
+<span style="font-size: 16px; font-weight: 600; line-height: 1.2; padding-top: 8px">Server time, Europe/Zurich</span>
+<span style="font-size: 13px; color: #4A5668">Your device clock is never used for attendance.</span>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<button type="button" disabled="disabled" aria-describedby="action-hint" style="flex: 1 1 220px; height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; background: #F0F2F5; color: #6B7686; border: 0; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: not-allowed">
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><path d="M10 17l5-5-5-5"></path><path d="M15 12H3"></path></svg>
+<span>Clock In</span>
+</button>
+<button type="button" class="btn-primary" style="flex: 1 1 220px; height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; background: #1F5FD1; color: #FFFFFF; border: 0; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer">
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5"></path><path d="M21 12H9"></path></svg>
+<span>Clock Out</span>
+</button>
+</div>
+<p id="action-hint" style="margin: 0; font-size: 13px; color: #5F6B7C">Clock In is unavailable while a shift is open. Confirmation can take a few seconds.</p>
+</div>
+</section>
+
+<section aria-labelledby="history-title" style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 12px; overflow: hidden">
+<div style="padding: 20px 24px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px">
+<h2 id="history-title" style="margin: 0; font-size: 16px; font-weight: 600">Recent attendance</h2>
+<span style="font-size: 13px; color: #5F6B7C">All times in Europe/Zurich</span>
+</div>
+<div style="overflow-x: auto">
+<div role="table" aria-label="Recent attendance" style="min-width: 640px; font-variant-numeric: tabular-nums">
+<div role="row" style="display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 112px; gap: 16px; padding: 10px 24px; background: #F6F7F9; border-top: 1px solid #E3E6EB; font-size: 12px; font-weight: 600; color: #4A5668">
+<span role="columnheader">Date</span>
+<span role="columnheader">Clock in</span>
+<span role="columnheader">Clock out</span>
+<span role="columnheader">Duration</span>
+<span role="columnheader">Status</span>
+</div>
+<div role="row" style="display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 112px; gap: 16px; align-items: center; padding: 14px 24px; border-top: 1px solid #E3E6EB; background: #F4FAF6">
+<span role="cell" style="font-weight: 600">Fri, 4 Dec 2026</span>
+<span role="cell">08:02 <span style="font-size: 12px; color: #5F6B7C">CET</span></span>
+<span role="cell" style="color: #5F6B7C">Not yet</span>
+<span role="cell" style="color: #125C37; font-weight: 500">In progress</span>
+<span role="cell"><span style="display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; background: #E8F5EE; color: #125C37; font-size: 12px; font-weight: 600"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 50%; background: #177245"></span>Open</span></span>
+</div>
+<div role="row" style="display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 112px; gap: 16px; align-items: center; padding: 14px 24px; border-top: 1px solid #E3E6EB">
+<span role="cell" style="font-weight: 500">Thu, 3 Dec 2026</span>
+<span role="cell">07:58 <span style="font-size: 12px; color: #5F6B7C">CET</span></span>
+<span role="cell">17:04 <span style="font-size: 12px; color: #5F6B7C">CET</span></span>
+<span role="cell">9 h 06 min</span>
+<span role="cell"><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: #F0F2F5; color: #4A5668; font-size: 12px; font-weight: 600">Completed</span></span>
+</div>
+<div role="row" style="display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 112px; gap: 16px; align-items: center; padding: 14px 24px; border-top: 1px solid #E3E6EB">
+<span role="cell" style="font-weight: 500">Wed, 2 Dec 2026</span>
+<span role="cell">08:11 <span style="font-size: 12px; color: #5F6B7C">CET</span></span>
+<span role="cell">16:47 <span style="font-size: 12px; color: #5F6B7C">CET</span></span>
+<span role="cell">8 h 36 min</span>
+<span role="cell"><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: #F0F2F5; color: #4A5668; font-size: 12px; font-weight: 600">Completed</span></span>
+</div>
+<div role="row" style="display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 112px; gap: 16px; align-items: center; padding: 14px 24px; border-top: 1px solid #E3E6EB">
+<span role="cell" style="font-weight: 500">Tue, 1 Dec 2026</span>
+<span role="cell">13:15 <span style="font-size: 12px; color: #5F6B7C">CET</span></span>
+<span role="cell">17:20 <span style="font-size: 12px; color: #5F6B7C">CET</span></span>
+<span role="cell">4 h 05 min</span>
+<span role="cell"><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: #F0F2F5; color: #4A5668; font-size: 12px; font-weight: 600">Completed</span></span>
+</div>
+<div role="row" style="display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 112px; gap: 16px; align-items: center; padding: 14px 24px; border-top: 1px solid #E3E6EB">
+<span role="cell" style="font-weight: 500">Tue, 1 Dec 2026</span>
+<span role="cell">08:05 <span style="font-size: 12px; color: #5F6B7C">CET</span></span>
+<span role="cell">12:30 <span style="font-size: 12px; color: #5F6B7C">CET</span></span>
+<span role="cell">4 h 25 min</span>
+<span role="cell"><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: #F0F2F5; color: #4A5668; font-size: 12px; font-weight: 600">Completed</span></span>
+</div>
+<div role="row" style="display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 112px; gap: 16px; align-items: center; padding: 14px 24px; border-top: 1px solid #E3E6EB">
+<span role="cell" style="font-weight: 500">Mon, 30 Nov 2026</span>
+<span role="cell">08:00 <span style="font-size: 12px; color: #5F6B7C">CET</span></span>
+<span role="cell">16:58 <span style="font-size: 12px; color: #5F6B7C">CET</span></span>
+<span role="cell">8 h 58 min</span>
+<span role="cell"><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: #F0F2F5; color: #4A5668; font-size: 12px; font-weight: 600">Completed</span></span>
+</div>
+</div>
+</div>
+</section>
+
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rivhit Attendance reference: States board, authentication and tenant</title>
+<!-- Static reference export of the approved design. Mock data only. Reference viewport: 1440 x 1420. -->
+<style>
+@font-face{font-family:'Inter';font-weight:400;font-style:normal;font-display:swap;src:url('../../assets/fonts/inter-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-weight:500;font-style:normal;font-display:swap;src:url('../../assets/fonts/inter-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-weight:600;font-style:normal;font-display:swap;src:url('../../assets/fonts/inter-latin-600-normal.woff2') format('woff2')}
+@font-face{font-family:'Space Grotesk';font-weight:500;font-style:normal;font-display:swap;src:url('../../assets/fonts/space-grotesk-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Space Grotesk';font-weight:600;font-style:normal;font-display:swap;src:url('../../assets/fonts/space-grotesk-latin-600-normal.woff2') format('woff2')}
+body{margin:0}
+a{color:#1F5FD1}a:hover{color:#1A4FB0}
+.b,.b *{box-sizing:border-box}
+.b{width:1440px;min-height:1420px;padding:48px;background:#F6F7F9;color:#0F1B2D;font-family:'Inter',system-ui,sans-serif;font-size:13px;line-height:1.45;display:flex;flex-direction:column;gap:32px}
+.b h1{margin:0;font:600 28px/1.2 'Space Grotesk','Inter',system-ui,sans-serif;letter-spacing:-0.02em}
+.b h2{margin:0 0 12px;font:600 12px/1.4 'Inter',system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#4A5668}
+.b h3{margin:0;font:600 13px/1.3 'Inter',system-ui,sans-serif}
+.b h4{margin:0;font:600 18px/1.25 'Space Grotesk','Inter',system-ui,sans-serif;letter-spacing:-0.01em}
+.b p{margin:0}
+.lead{color:#4A5668;font-size:14px;margin-top:6px !important}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.t{background:#fff;border:1px solid #E3E6EB;border-radius:12px;display:flex;flex-direction:column}
+.th{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid #E3E6EB}
+.n{min-width:24px;height:24px;padding:0 6px;border-radius:6px;background:#0F1B2D;color:#fff;font:600 12px/24px 'Space Grotesk','Inter',sans-serif;text-align:center}
+.code{margin-left:auto;font-size:11px;font-weight:600;padding:2px 6px;border-radius:4px;background:#F0F2F5;color:#4A5668;white-space:nowrap}
+.tb{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1}
+.note{padding:10px 16px;border-top:1px solid #E3E6EB;font-size:12px;color:#4A5668}
+.sub{color:#4A5668}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.lab{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500}
+.inp{height:36px;width:100%;border:1px solid #CED3DB;border-radius:8px;padding:0 10px;font:13px 'Inter',system-ui,sans-serif;color:#0F1B2D;background:#fff}
+.inp::placeholder{color:#5F6B7C}
+.inp:disabled{background:#F6F7F9;color:#5F6B7C}
+.inp.f{border-color:#1F5FD1;outline:2px solid #1F5FD1;outline-offset:1px}
+.btn{height:40px;padding:0 14px;border-radius:8px;border:1px solid transparent;font:600 13px 'Inter',system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.btn.pr{background:#1F5FD1;color:#fff}
+.btn.se{background:#fff;border-color:#CED3DB;color:#0F1B2D}
+.btn:disabled{background:#F0F2F5;color:#6B7686;border-color:transparent;cursor:not-allowed}
+.btn.busy:disabled{background:#1F5FD1;color:#fff;opacity:.8}
+.btn:focus-visible{outline:2px solid #1F5FD1;outline-offset:2px}
+.w{width:100%}
+.spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;flex:none}
+.spin.d{border-color:#CED3DB;border-top-color:#1F5FD1}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes sl{0%{left:-40%}100%{left:100%}}
+@media (prefers-reduced-motion:reduce){.spin,.bar::after{animation-duration:2.4s}}
+.bar{height:3px;border-radius:2px;background:#EAF1FD;overflow:hidden;position:relative}
+.bar::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:40%;background:#1F5FD1;border-radius:2px;animation:sl 1.4s ease-in-out infinite}
+.msg{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:8px;border:1px solid;font-size:12.5px}
+.msg .ic{margin-top:1px}
+.msg b{display:block;font-weight:600}
+.err{background:#FDECEA;border-color:#F1B8B0;color:#8F1D13}
+.warn{background:#FFF4E5;border-color:#F0CD9B;color:#7A3D00}
+.ok{background:#E8F5EE;border-color:#B5DCC5;color:#125C37}
+.info{background:#EAF1FD;border-color:#BCD2F7;color:#1A4FB0}
+.sel{height:40px;padding:0 12px;display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #CED3DB;border-radius:8px;font:500 13px 'Inter',system-ui,sans-serif;color:#0F1B2D;cursor:pointer;align-self:flex-start}
+.sel .ic{color:#4A5668}
+.chip{height:40px;display:inline-flex;align-items:center;gap:8px;font-weight:500;align-self:flex-start}
+.chip .ic{color:#4A5668}
+.list{list-style:none;margin:0;padding:4px;border:1px solid #CED3DB;border-radius:8px;background:#fff;box-shadow:0 4px 12px rgba(15,27,45,.08);display:flex;flex-direction:column;gap:2px}
+.list li{height:36px;padding:0 10px;border-radius:6px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.list li.on{background:#EAF1FD;color:#1A4FB0;font-weight:600}
+.sk{height:12px;border-radius:4px;background:#E3E6EB}
+.row{display:flex;gap:8px}
+.row .btn{flex:1}
+.empty{align-items:center;text-align:center;justify-content:center;gap:8px}
+.badge{width:40px;height:40px;border-radius:50%;background:#F0F2F5;color:#4A5668;display:inline-flex;align-items:center;justify-content:center}
+</style>
+</head>
+<body>
+<div class="b">
+
+<div>
+<h1>States board · Authentication and tenant selection</h1>
+<p class="lead">States 1–9. Each tile shows the component exactly as it renders in that state, with the rule that drives it.</p>
+</div>
+
+<section>
+<h2>Authentication · LoginPage</h2>
+<div class="g3">
+
+<article class="t">
+<header class="th"><span class="n">1</span><h3>Login, idle</h3></header>
+<div class="tb">
+<label class="lab">Email<input class="inp" type="email" placeholder="name@company.com"></label>
+<label class="lab">Password<input class="inp" type="password" placeholder="Enter your password"></label>
+<button type="button" class="btn pr w">Sign In</button>
+</div>
+<p class="note">Enter submits the form. Sign In stays enabled; empty fields are validated on submit.</p>
+</article>
+
+<article class="t">
+<header class="th"><span class="n">2</span><h3>Login, submitting</h3></header>
+<div class="tb">
+<label class="lab">Email<input class="inp" type="email" disabled="disabled" placeholder="anna.keller@limmat-logistik.example"></label>
+<label class="lab">Password<input class="inp" type="password" disabled="disabled" placeholder="••••••••••••"></label>
+<button type="button" class="btn pr busy w" disabled="disabled" aria-busy="true"><span class="spin" aria-hidden="true"></span>Signing in…</button>
+</div>
+<p class="note">Fields and button are disabled until the response arrives, so the form cannot be sent twice.</p>
+</article>
+
+<article class="t">
+<header class="th"><span class="n">3</span><h3>Invalid credentials</h3><span class="code">401</span></header>
+<div class="tb">
+<div class="msg err" role="alert"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><span><b>Email or password is incorrect.</b>Check both and try again.</span></div>
+<label class="lab">Email<input class="inp" type="email" placeholder="anna.keller@limmat-logistik.example"></label>
+<label class="lab">Password<input class="inp f" type="password" placeholder="Enter your password"></label>
+<button type="button" class="btn pr w">Sign In</button>
+</div>
+<p class="note">Email is kept, password is cleared and focused. The message never says which field was wrong.</p>
+</article>
+
+<article class="t">
+<header class="th"><span class="n">4</span><h3>Session expired or unauthorized</h3><span class="code">401</span></header>
+<div class="tb">
+<div class="msg info" role="status"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"></path><path d="M12 6v6l4 2"></path></svg><span><b>Your session has expired.</b>Sign in again to continue.</span></div>
+<label class="lab">Email<input class="inp" type="email" placeholder="name@company.com"></label>
+<label class="lab">Password<input class="inp" type="password" placeholder="Enter your password"></label>
+<button type="button" class="btn pr w">Sign In</button>
+</div>
+<p class="note">Any 401 from an attendance call clears local state and returns here with this notice.</p>
+</article>
+
+<article class="t">
+<header class="th"><span class="n">5</span><h3>Network or server error</h3><span class="code">5xx · offline</span></header>
+<div class="tb">
+<div class="msg err" role="alert"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span><b>We couldn't reach the server.</b>Check your connection and try again.</span></div>
+<label class="lab">Email<input class="inp" type="email" placeholder="anna.keller@limmat-logistik.example"></label>
+<label class="lab">Password<input class="inp" type="password" placeholder="••••••••••••"></label>
+<button type="button" class="btn pr w">Try again</button>
+</div>
+<p class="note">Entered values are kept. The raw exception is logged, never shown.</p>
+</article>
+
+<article class="t">
+<header class="th"><span class="n">+</span><h3>Account locked</h3><span class="code">only if the API exposes it</span></header>
+<div class="tb">
+<div class="msg warn" role="alert"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z"></path><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><span><b>This account is temporarily locked.</b>Try again later or contact your company administrator.</span></div>
+<label class="lab">Email<input class="inp" type="email" placeholder="anna.keller@limmat-logistik.example"></label>
+<label class="lab">Password<input class="inp" type="password" placeholder="Enter your password"></label>
+<button type="button" class="btn pr w">Sign In</button>
+</div>
+<p class="note">Optional. If the API does not distinguish a lockout, state 3 is shown instead.</p>
+</article>
+
+</div>
+</section>
+
+<section>
+<h2>Tenant selection · Header and TenantSelector</h2>
+<div class="g4">
+
+<article class="t">
+<header class="th"><span class="n">6</span><h3>Single company, selected automatically</h3></header>
+<div class="tb">
+<span class="chip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path><path d="M10 6h4M10 10h4M10 14h4M10 18h4"></path></svg>Limmat Logistik AG</span>
+</div>
+<p class="note">One membership: the company is plain text, no control to open.</p>
+</article>
+
+<article class="t">
+<header class="th"><span class="n">7</span><h3>Multi-company, selector open</h3></header>
+<div class="tb">
+<button type="button" class="sel" aria-haspopup="listbox" aria-expanded="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path><path d="M10 6h4M10 10h4M10 14h4M10 18h4"></path></svg>Limmat Logistik AG<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+<ul class="list" role="listbox" aria-label="Company">
+<li class="on" role="option" aria-selected="true">Limmat Logistik AG<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></li>
+<li role="option" aria-selected="false">Seefeld Consulting GmbH</li>
+</ul>
+</div>
+<p class="note">A native select is enough for the build. Arrow keys move, Enter selects, Escape closes.</p>
+</article>
+
+<article class="t">
+<header class="th"><span class="n">8</span><h3>Company switch, loading</h3></header>
+<div class="tb">
+<button type="button" class="sel" disabled="disabled" style="background:#F6F7F9;color:#4A5668;cursor:not-allowed"><span class="spin d" aria-hidden="true"></span>Seefeld Consulting GmbH</button>
+<div class="bar" role="progressbar" aria-label="Loading attendance"></div>
+<p class="sub" role="status">Loading attendance for Seefeld Consulting GmbH…</p>
+<div class="sk" style="width:55%"></div>
+<div class="sk" style="width:80%"></div>
+<div class="row"><button type="button" class="btn" disabled="disabled">Clock In</button><button type="button" class="btn" disabled="disabled">Clock Out</button></div>
+</div>
+<p class="note">The previous company's status and history are cleared at once, never shown under the new name.</p>
+</article>
+
+<article class="t">
+<header class="th"><span class="n">9</span><h3>No company access</h3></header>
+<div class="tb empty">
+<span class="badge"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path><path d="M10 6h4M10 10h4M10 14h4M10 18h4"></path></svg></span>
+<h4>No company access</h4>
+<p class="sub">Your account isn't linked to a company yet. Ask your company administrator to add you.</p>
+<button type="button" class="btn se">Log out</button>
+</div>
+<p class="note">Replaces the attendance card and history. No clock actions are rendered.</p>
+</article>
+
+</div>
+</section>
+
+</div>
+</body>
+</html>
