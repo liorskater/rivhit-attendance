@@ -1,4 +1,5 @@
 ﻿using Rivhit.Api.Models.External;
+using System.Text.Json;
 
 namespace Rivhit.Api.Services.Time
 {
@@ -6,10 +7,12 @@ namespace Rivhit.Api.Services.Time
     {
         private readonly HttpClient _httpClient;
         private readonly string _timeZone;
+        private readonly ILogger<ExternalTimeService> _logger;
 
-        public ExternalTimeService(HttpClient httpClient, IConfiguration configuration)
+        public ExternalTimeService(HttpClient httpClient, IConfiguration configuration, ILogger<ExternalTimeService> logger)
         {
             _httpClient = httpClient;
+            _logger = logger;
 
             _timeZone = configuration["ExternalTimeApi:TimeZone"] 
                         ?? throw new InvalidOperationException("ExternalTimeApi:TimeZone is missing.");
@@ -20,15 +23,41 @@ namespace Rivhit.Api.Services.Time
         public async Task<DateTimeOffset> GetCurrentTimeAsync(CancellationToken cancellationToken = default)
         {
             var url = $"Time/current/zone?timeZone={Uri.EscapeDataString(_timeZone)}";
-            var apiResult = await _httpClient.GetFromJsonAsync<TimeApiResponse>(url, cancellationToken);
 
-            if(apiResult == null || !string.Equals(apiResult.TimeZone,
-                                                _timeZone,
-                                                StringComparison.OrdinalIgnoreCase) ||
-               apiResult.DateTime == default || apiResult.DateTime.Kind != DateTimeKind.Unspecified ||
-               apiResult.DstActive == null)
+            TimeApiResponseModel? apiResult;
+
+            try
             {
-                throw new InvalidOperationException("Invalid time API response.");
+                apiResult = await _httpClient.GetFromJsonAsync<TimeApiResponseModel>(
+                    url, cancellationToken);
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogWarning(ex, "External time API request failed. StatusCode: {StatusCode}", ex.StatusCode);
+                throw new TimeServiceUnavailableException("External time API request failed.", ex);
+            }
+            catch (JsonException ex)
+            {
+                _logger.LogWarning(ex, "External time API returned invalid JSON.");
+                throw new TimeServiceUnavailableException("Invalid JSON received from time API.", ex);
+            }
+            catch (OperationCanceledException ex)
+                when (!cancellationToken.IsCancellationRequested)
+            {
+                _logger.LogWarning(ex, "External time API timed out after {TimeoutSeconds} s.", _httpClient.Timeout.TotalSeconds);
+                throw new TimeServiceUnavailableException("External time API timed out.", ex);
+            }
+
+            if (apiResult == null ||
+                !string.Equals(apiResult.TimeZone, _timeZone, StringComparison.OrdinalIgnoreCase) ||
+                apiResult.DateTime == default ||
+                apiResult.DateTime.Kind != DateTimeKind.Unspecified ||
+                apiResult.DstActive == null)
+            {
+                _logger.LogWarning(
+                    "External time API returned an unexpected response. TimeZone: {TimeZone}, DateTime: {DateTime}, Kind: {Kind}, DstActive: {DstActive}",
+                    apiResult?.TimeZone, apiResult?.DateTime, apiResult?.DateTime.Kind, apiResult?.DstActive);
+                throw new TimeServiceUnavailableException("Invalid time API response.");
             }
 
             var zone = TimeZoneInfo.FindSystemTimeZoneById(_timeZone);
@@ -36,7 +65,8 @@ namespace Rivhit.Api.Services.Time
 
             if (zone.IsInvalidTime(localTime))
             {
-                throw new InvalidOperationException("Invalid local time.");
+                _logger.LogWarning("External time API returned an invalid local time {LocalTime} for {TimeZone}.", localTime, _timeZone);
+                throw new TimeServiceUnavailableException("Invalid local time received.");
             }
 
             TimeSpan offset;
@@ -51,10 +81,8 @@ namespace Rivhit.Api.Services.Time
                 offset = zone.GetUtcOffset(localTime);
             }
 
-            var result = new DateTimeOffset(localTime, offset).ToUniversalTime();
-            return result;
+            return new DateTimeOffset(localTime, offset).ToUniversalTime();
         }
-
 
     }
 }
