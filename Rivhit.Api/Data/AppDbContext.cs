@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Rivhit.Api.Models.Db;
+using System.Reflection.Emit;
 
 namespace Rivhit.Api.Data;
 
@@ -129,6 +130,16 @@ public class AppDbContext
             });
         });
 
-
+        builder.Entity<AttendanceRecord>()
+                .HasIndex(x => new
+                {
+                    x.TenantId,
+                    x.EmployeeId,
+                    x.ClockInAt,
+                    x.Id
+                })
+                .IsDescending(false, false, true, true)
+                .IncludeProperties(x => x.ClockOutAt)
+                .HasDatabaseName("IX_AttendanceRecords_History");
     }
 }

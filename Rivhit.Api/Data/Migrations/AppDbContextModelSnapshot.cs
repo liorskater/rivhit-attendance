@@ -195,6 +195,12 @@ namespace Rivhit.Api.Data.Migrations
 
                     b.HasIndex("TenantId", "EmployeeId", "ClockInAt");
 
+                    b.HasIndex("TenantId", "EmployeeId", "ClockInAt", "Id")
+                        .IsDescending(false, false, true, true)
+                        .HasDatabaseName("IX_AttendanceRecords_History");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "EmployeeId", "ClockInAt", "Id"), new[] { "ClockOutAt" });
+
                     b.ToTable("AttendanceRecords", null, t =>
                         {
                             t.HasCheckConstraint("CK_AttendanceRecords_ClockOutAfterClockIn", "[ClockOutAt] IS NULL OR [ClockOutAt] >= [ClockInAt]");
