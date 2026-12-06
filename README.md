@@ -1,7 +1,7 @@
 # Rivhit Attendance
 
 Multi-tenant SaaS attendance system (Clock In / Clock Out).
-ASP.NET Core Web API (.NET 8) · Microsoft SQL Server · React (planned, not created yet).
+ASP.NET Core Web API (.NET 8) · Microsoft SQL Server · React 19 + TypeScript (`rivhit-web/`).
 
 See [CLAUDE.md](CLAUDE.md) for architecture and coding rules and [DECISIONS.md](DECISIONS.md) for the decision log.
 
@@ -9,6 +9,8 @@ See [CLAUDE.md](CLAUDE.md) for architecture and coding rules and [DECISIONS.md](
 
 - .NET 8 SDK
 - SQL Server (Express or Developer) with Windows authentication
+- Node.js 22 and npm (frontend)
+- Google Chrome (end-to-end tests)
 
 ## Local setup
 
@@ -89,6 +91,47 @@ dotnet run --project Rivhit.Api --launch-profile https
 The API listens on https://localhost:7131 and http://localhost:5148.
 Swagger UI: https://localhost:7131/swagger (Development only).
 
+### 6. Frontend (`rivhit-web/`)
+
+React 19 + TypeScript (strict) + Vite. Design source: [`design/rivhit-attendance-handoff/`](design/rivhit-attendance-handoff/). Architecture: [`rivhit-web/ARCHITECTURE.md`](rivhit-web/ARCHITECTURE.md).
+
+With the API running (step 5), in a second terminal:
+
+```powershell
+cd rivhit-web
+npm ci
+npm run dev        # http://localhost:5173
+```
+
+Open http://localhost:5173 and sign in with a demo user from step 4. Vite proxies `/api` to `https://localhost:7131`. To use another API address, set `RIVHIT_API_URL` before `npm run dev`.
+
+| Command (in `rivhit-web/`) | What it does |
+|---|---|
+| `npm run typecheck` | TypeScript strict check (app, tests, configs) |
+| `npm test` | Vitest unit and component tests (jsdom, API mocked) |
+| `npm run build` | Typecheck + production build into `dist/` |
+| `npm run test:e2e` | Playwright end-to-end tests in installed Google Chrome (starts Vite if it is not running) |
+
+End-to-end tests:
+
+- `e2e/mocked.spec.ts`: the real UI in Chrome at 1440 px and 390 px. `/api` is answered by `page.route()`, covering success, 409, 503, no response, 403, paging, company switch and 401. No backend is needed.
+- `e2e/real-api.spec.ts`: against the running API and database. It is skipped unless the demo password is provided **as an environment variable at run time**. The password is never written to a file. PowerShell example, reading it from user-secrets:
+
+  ```powershell
+  $secrets = "$env:APPDATA\Microsoft\UserSecrets\2e978e58-8a95-4d06-96f0-2d861b78b4a9\secrets.json"
+  $env:RIVHIT_E2E_PASSWORD = (Get-Content $secrets -Raw | ConvertFrom-Json).'Demo:Password'
+  npx playwright test e2e/real-api.spec.ts
+  Remove-Item Env:RIVHIT_E2E_PASSWORD
+  ```
+
+  It covers sign-in, reload, log out, tenant isolation (403) and company switch. Set `RIVHIT_E2E_WRITE=1` to also record **one real Clock In / Clock Out pair per demo company**. This calls the real Zurich time API and adds rows to the development database; nothing is deleted.
+
+Known frontend limitations:
+
+- A locked-out account gets the same "Email or password is incorrect." message, because the API answers `401` for both.
+- There is no live "Zurich now" clock in the header. The design shows one, but it would have to come from the browser clock, which the rules forbid. Only server-confirmed times are shown.
+- The app is served by the Vite dev server only. Production hosting (static files plus reverse proxy) is out of scope.
+
 ## API overview
 
 Authentication uses the ASP.NET Core Identity cookie: HttpOnly, Secure, `SameSite=Strict`, session cookie, 8-hour expiry. Unauthenticated requests get `401`; authenticated users without access to a tenant get `403`.
@@ -118,12 +161,7 @@ State-changing endpoints require an antiforgery token in the `X-CSRF-TOKEN` head
 
 A missing, invalid or outdated token returns `400`. GET endpoints do not need a token.
 
-In development, the React app should call the API through the Vite dev-server proxy, so that browser requests stay same-origin and no CORS is needed:
-
-```js
-// vite.config.js
-server: { proxy: { '/api': { target: 'https://localhost:7131', changeOrigin: true, secure: false } } }
-```
+In development, the React app calls the API through the Vite dev-server proxy (`rivhit-web/vite.config.ts`), so browser requests stay same-origin and no CORS is needed. `rivhit-web/src/api/http.ts` implements the flow above.
 
 ## Logging
 

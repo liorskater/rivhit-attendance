@@ -166,6 +166,32 @@ Each entry: context, decision, alternatives considered, consequences. Status is 
   - `AutoValidateAntiforgeryTokenAttribute` as a global filter: equivalent; explicit attributes were chosen so the protected endpoints are visible in the controllers.
 - **Verification (2026-12-06):** 32 isolated `WebApplicationFactory` tests with fake services (a throwaway harness outside the repository; there is no test project yet), plus 19 live checks against the real Identity cookie on the Development database (no attendance writes).
 
+## D-019 – React frontend: minimal stack, server-confirmed state only
+**Status:** Approved · 2026-12-06 (plan 006)
+
+- **Decision:** `rivhit-web/` is a separate Vite + React 19 + TypeScript (strict) project in the same repository.
+  - Native `fetch`, one stylesheet built on the handoff tokens.
+  - No router, state library, UI kit, icon package or CSS framework.
+  - Design source: `design/rivhit-attendance-handoff/`.
+- **API access:** the Vite dev proxy sends `/api` to the API, so the browser stays same-origin. Backend cookies (`Secure`, `SameSite=Strict`, HttpOnly) and CORS are unchanged. Local HTTPS for Vite was not needed: Chrome treats `localhost` as a secure context.
+- **CSRF:** the token is kept in memory and follows the lifecycle in D-018. On a `400` from a clock action, the app fetches a new token and refreshes the status; it does not retry the action.
+- **State rules:**
+  - Attendance status comes only from the server: no optimistic UI, no browser clock, no live timer.
+  - After `409`, `503` or `400`, the status is reloaded before an action is offered again.
+  - When the outcome is unknown, only "Refresh status" is offered.
+  - Answers for a company that is no longer selected are ignored.
+- **Scope changes, approved by the developer:**
+  - History paging (Previous / Page X of Y / Next) was added, built from existing styles.
+  - The handoff's optional "Zurich now · display only" clock was left out, because it would need the browser clock.
+- **Testing:**
+  - Vitest + Testing Library for logic and components.
+  - Playwright in installed Chrome: one suite fully mocked with `page.route()` for failure states; one suite against the real API.
+  - The real-API suite writes only with an explicit flag.
+- **Alternatives:**
+  - React Router / TanStack Query: unnecessary for two screens and four endpoints.
+  - axios: native `fetch` is enough.
+  - CORS with a separate origin: it would need changes to the API's cookie or CORS policy.
+
 
 ---
 
@@ -196,3 +222,5 @@ Cases where AI output was wrong, incomplete or overruled by the developer, and h
 | 2026-12-04 | Migrations (Step 3A) | Claude Code | Generated the review SQL with `dotnet ef migrations script --no-build` immediately after `dotnet ef migrations add`. The build output was stale (it did not yet contain the new `InitialCreate` class), so the script contained only the `__EFMigrationsHistory` table – an empty, misleading review artifact. | Regenerated without `--no-build` (93-line script with all five tables) before the review was reported; the incident was disclosed in the Step 3A report. Lesson: never use `--no-build` right after adding or changing a migration. | Claude noticed the script was only 10 lines long and checked the file sizes. | Done |
 | 2026-12-04 | Documentation (Step 3 close-out) | Claude Code | Edited `DECISIONS.md` with an exact-match replacement whose search text was reconstructed from memory ("…modelled in `AppDbContext` so migrations cover it…"), which did not exist in the file. | The edit script asserted on the match, aborted before writing, and changed nothing; Claude re-read the actual lines and re-applied the edits against the real text. Lesson: re-read the current file before an exact-match edit. | The script's assertion failed; confirmed with `git status` (clean) and `grep`. | Done |
 | 2026-12-04 | Attendance service design | Another AI assistant | Return the database entity `AttendanceRecord` directly from `ClockInAsync` and `ClockOutAsync`. | Overruled by the developer: it couples the service contract to the persistence model and does not express business outcomes such as *AlreadyClockedIn* or *NoOpenShift*. Decision: dedicated result types `ClockInResult` and `ClockOutResult` (no `Model` suffix) – D-016. | Developer design review. | Done – implemented as `AttendanceResultModel` + `EAttendanceStatus` (D-016) |
+| 2026-12-06 | Frontend e2e tests | Claude Code | Installed the Playwright API mock with the glob `**/api/**`. In the Vite dev server this also matches the app's own source modules (`/src/api/http.ts`, …), so the mock answered them with 404 and the page never rendered. Every mocked e2e test timed out. | The route now matches on `url.pathname.startsWith('/api/')`. All 18 mocked e2e tests then passed. | Claude loaded the page in Chrome with request logging, saw the real app render correctly without the mock, and compared the URLs the glob matched. | Done |
+| 2026-12-06 | Frontend e2e tests | Claude Code | The real-API test assumed the manager's companies come in id order (Zurich first). | `/api/auth/me` returns them ordered by name (Alpine first). The test now asserts the API order and switches between both companies, instead of assuming which one is selected first. | The first real-API run failed (`expected "1", received "2"`). | Done |

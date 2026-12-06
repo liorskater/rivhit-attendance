@@ -9,7 +9,7 @@ Development is done with Claude Code; every step is planned, approved, committed
 
 - Backend: ASP.NET Core Web API, .NET 8 (`Rivhit.Api`)
 - Database: Microsoft SQL Server (local SQL Server Express, database `RivhitAttendanceDb`)
-- Frontend: React (not created yet)
+- Frontend: React 19 + TypeScript + Vite (`rivhit-web/`, see `rivhit-web/ARCHITECTURE.md`)
 
 ## Repository layout
 
@@ -17,6 +17,8 @@ Development is done with Claude Code; every step is planned, approved, committed
 Rivhit.sln
 Rivhit.Api/                  Web API project (the only backend project)
 Rivhit.Api/Data/Migrations/  EF Core migrations – the only source of truth for the schema
+rivhit-web/                  React frontend (Vite dev proxy /api -> https://localhost:7131)
+design/rivhit-attendance-handoff/  Approved UI design handoff (source of truth for UI and copy)
 .claude/plans/               Approved implementation plans, one file per step (NNN-topic.md)
 CLAUDE.md                    This file
 DECISIONS.md                 Decision log + AI corrections log
